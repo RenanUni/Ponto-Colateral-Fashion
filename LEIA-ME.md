@@ -11,16 +11,16 @@ Leva uns 20 minutos, sem custo nenhum.
 6. Em **Project Settings > API**, copie a **Project URL** e a chave **anon public**.
 
 ## 2. Configurar o app
-Abra o arquivo `index.html` num editor (pode ser o Bloco de Notas) e procure o bloco CONFIGURAÇÃO:
+Abra o arquivo `config.js` no Bloco de Notas e cole a Project URL e a Publishable key entre os apóstrofos, cada uma numa linha só:
 ```
-const SUPABASE_URL = 'COLE_A_PROJECT_URL_AQUI';
-const SUPABASE_KEY = 'COLE_A_CHAVE_ANON_PUBLIC_AQUI';
+url: 'https://SEU-PROJETO.supabase.co',
+key: 'sb_publishable_...'
 ```
-Cole os dois valores entre as aspas e salve o arquivo.
+A URL termina em `.supabase.co`, sem o `/rest/v1/` do final. Como os dados ficam no `config.js`, você pode trocar o `index.html` nas atualizações sem precisar colar a chave de novo.
 (A chave anon pode ficar no site sem problema: os funcionários só conseguem bater ponto com o PIN, e só o gestor logado lê os dados.)
 
 ## 3. Publicar (GitHub Pages)
-1. No GitHub, crie um repositório novo (ex.: `ponto`) e suba os arquivos: `index.html`, `manifest.json`, `sw.js`, `icon-192.png` e `icon-512.png`.
+1. No GitHub, crie um repositório novo (ex.: `ponto`) e suba os arquivos: `index.html`, `config.js`, `manifest.json`, `sw.js`, `icon-192.png` e `icon-512.png`.
 2. Vá em **Settings > Pages**, em Source escolha **Deploy from a branch**, depois a branch **main** e a pasta **/ (root)**, e clique em Save.
 3. Depois de 1 ou 2 minutos o link fica pronto, no formato `https://SEU-USUARIO.github.io/ponto/`.
 
@@ -36,6 +36,9 @@ Cole os dois valores entre as aspas e salve o arquivo.
 - Se o logo for escuro, marque a opção "fundo branco atrás do logo" para ele aparecer também no tema escuro.
 - O tema **claro, escuro ou automático** é escolhido em cada aparelho, pelo botão redondo no topo. No automático, o app segue o modo do celular ou do PC.
 - Se você já tinha rodado o `schema.sql`, rode de novo: o arquivo só adiciona as colunas novas e não apaga nada.
+
+## Banco de horas do funcionário
+Depois de digitar o PIN, o funcionário toca em **Ver meu banco de horas** e vê o saldo acumulado, o total do mês e as batidas de cada dia, só os dele. Ele pode voltar aos meses anteriores pelas setas.
 
 ## Como o sistema conta as horas
 - A sequência das batidas é: entrada, saída para o almoço, volta do almoço e saída. Batidas extras seguem alternando entre entrada e saída.
