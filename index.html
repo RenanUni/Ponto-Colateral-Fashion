@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponto</title>
+<meta name="theme-color" content="#00463c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>{try{const d=document.documentElement,t=localStorage.getItem('ponto_tema');if(t==='claro')d.dataset.theme='light';if(t==='escuro')d.dataset.theme='dark';const v=JSON.parse(localStorage.getItem('ponto_visual')||'null');if(v&&/^#[0-9a-f]{6}$/i.test(v.cor||''))d.style.setProperty('--cor',v.cor)}catch(e){}}</script>
+<style>
+:root{color-scheme:light dark;--cor:#7a1f3d;--sobre:#fff;
+--bg:light-dark(#f5f4f2,#0d0d10);--card:light-dark(#fff,#17171b);--ink:light-dark(#17161a,#ecebef);--sub:light-dark(#625f67,#a3a0aa);--linha:light-dark(#e6e3e8,#2a2930);--campo:light-dark(#fff,#101013);
+--coral:light-dark(#cf3f2a,#ff7d66);--ok:light-dark(#11804e,#3fd08c);--amar:light-dark(#8a6400,#f2c14e);
+--cor-esc:color-mix(in srgb,var(--cor) 70%,#000);--suave:color-mix(in srgb,var(--cor) 9%,var(--card));
+--hero:light-dark(var(--cor),color-mix(in srgb,var(--cor) 26%,#0d0d10));--sombra:0 12px 32px light-dark(#1c10181a,#00000080)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;transition:background .2s}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0 0 12px;letter-spacing:-.01em}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;transition:transform .08s,filter .15s}
+button:active{transform:scale(.97)}button:hover{filter:brightness(1.06)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--cor) 55%,#fff);outline-offset:2px}
+input,select{min-height:44px;padding:8px 12px;border:1px solid var(--linha);border-radius:12px;background:var(--campo);color:var(--ink);width:100%}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--cor)}
+.pri{background:var(--cor);color:var(--sobre);font-weight:600}.sec{background:var(--card);color:var(--ink);border:1px solid var(--linha)}
+.perigo{background:var(--coral);color:#fff;font-weight:600}.txt{background:none;color:var(--sub);text-decoration:underline;padding:0 4px}
+.card{background:var(--card);border:1px solid var(--linha);border-radius:20px;padding:22px;box-shadow:var(--sombra)}
+.erro{color:var(--coral)}.msg{min-height:24px;margin:10px 0 0;font-weight:500}
+.carregando{color:var(--sub);padding:20px 0}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.topo{background:var(--hero);color:#fff}
+.topo .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:10px;font:700 19px/1.1 "Inter Tight",sans-serif}
+.marca img{height:34px;width:auto;max-width:120px;object-fit:contain}
+.marca img.fundo{background:#fff;border-radius:10px;padding:4px}
+.marca small{display:block;font:500 12px Inter,sans-serif;opacity:.75}
+.dir{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.topo .link{color:#fff;opacity:.85;font-size:14px;padding:0 6px}
+.tema{background:#ffffff1f;color:#fff;width:44px;padding:0;display:grid;place-items:center}
+.tema svg{width:20px;height:20px}
+.abas{display:flex;gap:4px;flex-wrap:wrap;padding:6px 0}
+.abas button{background:transparent;color:#fff;opacity:.85;font-weight:500;padding:0 12px}
+.abas button.on{background:#fff;color:var(--cor-esc);opacity:1}
+</style>
+<div id="app"><p class="wrap carregando">Carregando…</p></div>
+
+<style>
+/* tela de ponto */
+.telaponto{background:radial-gradient(120% 70% at 50% 0,#ffffff26,transparent 60%),var(--hero);min-height:calc(100vh - 64px);padding-bottom:40px}
+.relogio{color:#fff;text-align:center;padding:26px 0 24px}
+.logogrande img{height:72px;max-width:220px;object-fit:contain;margin-bottom:14px}
+.logogrande img.fundo{background:#fff;border-radius:16px;padding:8px 12px}
+#hora{font:700 clamp(56px,15vw,104px)/1 "Inter Tight",sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#data{opacity:.8;margin-top:8px}#data::first-letter{text-transform:uppercase}
+#cx{max-width:420px;margin:0 auto;text-align:center;border:0}
+.pin{display:flex;gap:14px;justify-content:center;margin:10px 0 20px}
+.pin i{width:16px;height:16px;border-radius:50%;border:2px solid var(--cor);transition:background .1s,transform .1s}
+.pin i.on{background:var(--cor);transform:scale(1.1)}
+.tec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tec button{min-height:66px;font:600 25px "Inter Tight",sans-serif;background:var(--suave);color:var(--ink);border-radius:16px}
+.tec .ok{background:var(--cor);color:var(--sobre);font-size:20px}
+.chk{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px;color:var(--sub);font-size:14px;text-align:left}
+.grande{width:100%;min-height:78px;font:700 21px "Inter Tight",sans-serif;background:var(--cor);color:var(--sobre);border-radius:18px;margin-top:8px;box-shadow:0 10px 24px color-mix(in srgb,var(--cor) 35%,transparent)}
+.grande:disabled{opacity:.7}
+.hoje{list-style:none;padding:0;margin:0 0 16px;text-align:left}
+.hoje li{display:flex;justify-content:space-between;border-bottom:1px solid var(--linha);padding:10px 4px}
+.hoje li:last-child{border:0}
+.hoje b{font-variant-numeric:tabular-nums}
+.vazio{color:var(--sub);margin:0 0 16px}
+.rodape{margin-top:16px;display:grid;gap:8px;justify-items:center}
+.sucesso .check{width:88px;height:88px;margin:4px auto 14px;border-radius:50%;background:var(--ok);color:#fff;font:700 50px/88px sans-serif;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.sucesso p{color:var(--sub);margin:0}
+</style>
+
+<style>
+/* painel */
+.painel{padding:20px 16px 48px}
+.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.barra select,.barra input{width:auto;flex:1 1 180px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.fc{cursor:pointer}.fc h3{font-size:18px;margin-bottom:4px}
+.st{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;margin-bottom:8px}
+.st.trab{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.st.alm{background:color-mix(in srgb,var(--amar) 18%,transparent);color:var(--amar)}.st.saiu{background:color-mix(in srgb,var(--sub) 16%,transparent);color:var(--sub)}.st.nao{background:color-mix(in srgb,var(--coral) 15%,transparent);color:var(--coral)}
+.horas{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.resumo{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 16px;color:var(--sub)}
+.resumo b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.kpis div{background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:16px 18px;box-shadow:var(--sombra)}
+.kpis small{color:var(--sub);display:block}
+.kpis strong{font:700 32px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.kpis .banco{background:var(--cor);border-color:var(--cor);color:var(--sobre)}.kpis .banco small{color:inherit;opacity:.8}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:18px;overflow:hidden;box-shadow:var(--sombra)}
+th,td{padding:9px 10px;border-bottom:1px solid var(--linha);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--sub);font-weight:600;white-space:nowrap}
+tr.fut td{color:var(--sub);opacity:.6}tr.fds td:first-child{color:var(--sub)}
+.chip{display:inline-block;margin:2px 4px 2px 0;padding:3px 9px;border-radius:9px;background:var(--suave);font-size:14px;cursor:pointer;border:0;min-height:0;color:var(--ink)}
+.chip.man{background:color-mix(in srgb,var(--amar) 20%,transparent);color:var(--amar)}.chip.aj{background:color-mix(in srgb,#3b6fe0 18%,transparent);color:light-dark(#1d3a73,#9db8ff)}
+.pos{color:var(--ok);font-weight:600}.neg{color:var(--coral);font-weight:600}
+.aviso{color:var(--coral);font-size:13px}
+.dica{color:var(--sub);font-size:14px}
+.modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+.modal .box{background:var(--card);border-radius:20px;padding:22px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:var(--sombra)}
+.cores{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.cores label{margin:0;display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--sub);cursor:pointer}
+.cores input{position:absolute;opacity:0;width:1px;height:1px}
+.cores span{width:42px;height:42px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--linha)}
+.cores input:checked+span{box-shadow:0 0 0 3px var(--ink)}
+.cores input:focus-visible+span{outline:3px solid var(--cor);outline-offset:3px}
+.cores input[type=color]{position:static;opacity:1;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--linha);overflow:hidden}
+.prevlogo{display:flex;align-items:center;gap:14px;min-height:64px;margin:6px 0}
+.prevlogo img{max-height:60px;max-width:180px;object-fit:contain}
+.prevlogo img.fundo{background:#fff;border-radius:10px;padding:6px}
+.box label{display:block;font-size:14px;font-weight:500;margin:10px 0 0}
+.box label.chk{justify-content:flex-start}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dias label{font-size:12px;text-align:center}.dias input{padding:8px 4px;text-align:center}
+.acoes{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.login{max-width:400px;margin:32px auto}
+.login label{display:block;margin-top:12px;font-size:14px;font-weight:500}
+.login .pri{width:100%;margin-top:18px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--linha)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;color:var(--sub);font-size:12px}.stack td:empty{display:none}.grid2{grid-template-columns:1fr}}
+</style>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+// ====================== CONFIGURAÇÃO ======================
+// Cole aqui os dados do seu projeto (Supabase > Project Settings > API)
+const SUPABASE_URL = 'https://mbjlyabpotnxcflfwozk.supabase.co/rest/v1/
+';
+const SUPABASE_KEY = 'sb_publishable_sjI55b2v0hwNYSgklcyCAw_HRr30PV4';
+// ==========================================================
+
+const TZ = 'America/Sao_Paulo';
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {
+  get(k){ try { return localStorage.getItem(k) } catch { return null } },
+  set(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} }
+};
+const NOMES = {entrada:'Entrada', saida_almoco:'Saída almoço', volta_almoco:'Volta almoço', saida:'Saída', manual:'Registro'};
+const DIAS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+// ---------- datas e horas (sempre no horário de Brasília) ----------
+const fmtD = new Intl.DateTimeFormat('en-CA', {timeZone:TZ, year:'numeric', month:'2-digit', day:'2-digit'});
+const diaDe = d => fmtD.format(new Date(d));
+const hojeStr = () => diaDe(Date.now());
+const hora = d => new Date(d).toLocaleTimeString('pt-BR', {timeZone:TZ, hour:'2-digit', minute:'2-digit'});
+const addDia = (s, n) => { const d = new Date(s + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dow = s => new Date(s + 'T12:00:00Z').getUTCDay();
+const ini = s => s + 'T00:00:00-03:00';
+const fmtHM = m => { m = Math.round(m || 0); const s = m < 0 ? '-' : ''; m = Math.abs(m); return s + Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+const fmtSaldo = m => (m > 0 ? '+' : '') + fmtHM(m);
+const clsSaldo = m => m > 0 ? 'pos' : m < 0 ? 'neg' : '';
+const parseHM = s => {
+  s = String(s || '').trim().replace(',', '.'); if (!s) return 0;
+  const neg = s.startsWith('-'); s = s.replace(/^[-+]/, '');
+  let m; if (s.includes(':')) { const [h, mi] = s.split(':'); m = (+h || 0) * 60 + (+mi || 0); } else m = Math.round(parseFloat(s) * 60) || 0;
+  return neg ? -m : m;
+};
+const chk = r => { if (r.error) throw new Error(r.error.message); return r.data; };
+
+const configurado = !SUPABASE_URL.startsWith('COLE');
+const sb = configurado && window.supabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+// ---------- aparência: cor, logo e tema ----------
+let VIS = (() => { try { return JSON.parse(LS.get('ponto_visual')) || {} } catch { return {} } })();
+const corOk = c => /^#[0-9a-f]{6}$/i.test(c || '');
+const sobreDe = hex => { const n = parseInt(hex.slice(1), 16), L = (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255; return L > 0.62 ? '#141216' : '#fff'; };
+function aplicaVisual(v, salvar = true){
+  if (v) VIS = {...VIS, ...v};
+  const st = document.documentElement.style;
+  if (corOk(VIS.cor)) { st.setProperty('--cor', VIS.cor); st.setProperty('--sobre', sobreDe(VIS.cor)); $('meta[name=theme-color]').content = VIS.cor; }
+  if (salvar) LS.set('ponto_visual', JSON.stringify(VIS));
+  document.querySelectorAll('[data-marca]').forEach(desenhaMarca);
+}
+const logoOk = () => typeof VIS.logo === 'string' && VIS.logo.startsWith('data:image/');
+function desenhaMarca(el){
+  const img = logoOk() ? `<img src="${esc(VIS.logo)}" alt="${esc(VIS.empresa || '')}" class="${VIS.logo_fundo ? 'fundo' : ''}">` : '';
+  if (el.dataset.marca === 'logo') { el.innerHTML = img; return; }
+  el.innerHTML = img + `<span>${esc(VIS.empresa || 'Ponto')}${el.dataset.sub ? `<small>${esc(el.dataset.sub)}</small>` : ''}</span>`;
+}
+const TEMAS = ['auto', 'escuro', 'claro'];
+const ICONES = {
+  auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>',
+  escuro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  claro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+};
+const NOME_TEMA = {auto: 'Tema automático', escuro: 'Tema escuro', claro: 'Tema claro'};
+const temaAtual = () => TEMAS.includes(LS.get('ponto_tema')) ? LS.get('ponto_tema') : 'auto';
+function aplicaTema(t){
+  LS.set('ponto_tema', t === 'auto' ? null : t);
+  const d = document.documentElement;
+  if (t === 'auto') delete d.dataset.theme; else d.dataset.theme = t === 'escuro' ? 'dark' : 'light';
+  document.querySelectorAll('.tema').forEach(b => { b.innerHTML = ICONES[t]; b.title = b.ariaLabel = NOME_TEMA[t]; });
+  const s = $('#selTema'); if (s) s.value = t;
+}
+function topo(sub, dir){
+  return `<header class="topo"><div class="wrap"><div class="marca" data-marca data-sub="${esc(sub || '')}"></div>
+    <div class="dir">${dir || ''}<button type="button" class="tema"></button></div></div></header>`;
+}
+function montaTopo(){
+  aplicaVisual(null, false); aplicaTema(temaAtual());
+  document.querySelectorAll('.tema').forEach(b => b.onclick = () => aplicaTema(TEMAS[(TEMAS.indexOf(temaAtual()) + 1) % 3]));
+}
+const carregaVisual = () => sb.rpc('visual_empresa').then(({data}) => { if (data && !data.erro) aplicaVisual(data); }, () => {});
+
+let timers = [];
+const limparTimers = () => { timers.forEach(t => { if (t && t.sai) t.sai(); else { clearInterval(t); clearTimeout(t); } }); timers = []; };
+
+function rota(){
+  limparTimers();
+  document.querySelectorAll('.modal').forEach(m => m.remove());
+  if (!configurado) return telaSetup();
+  if (!sb) { app.innerHTML = '<p class="wrap carregando">Sem internet para carregar o sistema. Verifique a conexão e recarregue.</p>'; return; }
+  location.hash === '#gestor' ? gestor() : ponto();
+}
+addEventListener('hashchange', rota);
+
+function telaSetup(){
+  app.innerHTML = `${topo()}
+  <main class="wrap painel"><div class="card"><h2>Falta configurar</h2>
+  <p>Abra o arquivo <b>index.html</b> e cole a <b>Project URL</b> e a chave <b>anon public</b> do Supabase nas linhas marcadas como CONFIGURAÇÃO.</p></div></main>`;
+  montaTopo();
+}
+
+// ---------- janela de diálogo ----------
+function modal(titulo, corpo, onOk, {ok = 'Salvar', classe = 'pri'} = {}){
+  const d = document.createElement('div');
+  d.className = 'modal';
+  d.innerHTML = `<form class="box"><h2>${esc(titulo)}</h2>${corpo}<p class="msg erro" hidden></p>
+    <div class="acoes"><button type="button" class="sec" data-x>Cancelar</button><button class="${classe}">${esc(ok)}</button></div></form>`;
+  document.body.append(d);
+  const f = d.querySelector('form');
+  d.querySelector('[data-x]').onclick = () => d.remove();
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const er = f.querySelector('.erro'), bt = f.querySelector('.acoes button:last-child');
+    er.hidden = true; bt.disabled = true;
+    try { await onOk(f); d.remove(); }
+    catch (x) { er.textContent = x.message || String(x); er.hidden = false; bt.disabled = false; }
+  };
+  setTimeout(() => f.querySelector('input:not([type=checkbox]),select')?.focus(), 30);
+  return f;
+}
+
+// =====================================================================
+//  TELA DE BATER PONTO (funcionário)
+// =====================================================================
+let pinDig = '', estado = null;
+
+function ponto(){
+  app.innerHTML = `${topo('', '<a href="#gestor" class="link">Gestor</a>')}
+  <main class="telaponto"><div class="wrap"><section class="relogio"><div class="logogrande" data-marca="logo"></div><div id="hora">--:--</div><div id="data"></div></section>
+  <section id="cx" class="card"></section></div></main>`;
+  const tick = () => {
+    if (!$('#hora')) return;
+    const n = new Date();
+    $('#hora').textContent = n.toLocaleTimeString('pt-BR', {timeZone:TZ, hour:'2-digit', minute:'2-digit'});
+    $('#data').textContent = n.toLocaleDateString('pt-BR', {timeZone:TZ, weekday:'long', day:'numeric', month:'long'});
+  };
+  tick(); timers.push(setInterval(tick, 1000));
+  montaTopo(); carregaVisual();
+  const salvo = LS.get('ponto_pin');
+  salvo ? identificar(salvo, true) : teclado();
+}
+
+function teclado(msg){
+  estado = null; pinDig = '';
+  $('#cx').innerHTML = `<h2>Digite seu PIN</h2><div class="pin" id="pin"></div>
+  <div class="tec">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k => `<button type="button" data-k="${k}" class="${k === 'OK' ? 'ok' : ''}" aria-label="${k === '⌫' ? 'Apagar' : k}">${k}</button>`).join('')}</div>
+  <label class="chk"><input type="checkbox" id="lembrar"> Lembrar neste aparelho (só em celular pessoal)</label>
+  <p class="msg erro" id="msg">${esc(msg || '')}</p>`;
+  desenhaPin();
+  $('#cx').querySelectorAll('[data-k]').forEach(b => b.onclick = () => tecla(b.dataset.k));
+}
+function desenhaPin(){
+  $('#pin').innerHTML = Array.from({length: Math.max(4, pinDig.length)}, (_, i) => `<i class="${i < pinDig.length ? 'on' : ''}"></i>`).join('');
+}
+function tecla(k){
+  if (!$('#pin')) return;
+  if (k === '⌫') pinDig = pinDig.slice(0, -1);
+  else if (k === 'OK') { if (pinDig.length >= 4) identificar(pinDig, false, $('#lembrar').checked); else $('#msg').textContent = 'O PIN tem de 4 a 6 números'; return; }
+  else if (pinDig.length < 6) pinDig += k;
+  desenhaPin();
+}
+addEventListener('keydown', e => {
+  if (!$('#pin') || document.querySelector('.modal')) return;
+  if (/^\d$/.test(e.key)) tecla(e.key);
+  else if (e.key === 'Backspace') tecla('⌫');
+  else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); tecla('OK'); }
+});
+
+async function identificar(pin, salvo, lembrar){
+  $('#cx').innerHTML = '<p class="carregando">Verificando…</p>';
+  const {data, error} = await sb.rpc('status_funcionario', {p_pin: pin});
+  if (!$('#cx')) return;
+  if (error) {
+    if (!salvo) return teclado('Sem conexão. Tente de novo.');
+    $('#cx').innerHTML = `<h2>Sem conexão</h2><p class="vazio">Não foi possível falar com o servidor.</p><button class="grande" id="tn">Tentar de novo</button>`;
+    $('#tn').onclick = () => identificar(pin, true);
+    return;
+  }
+  if (data.erro) { if (salvo) LS.set('ponto_pin', null); return teclado(data.erro); }
+  if (lembrar) LS.set('ponto_pin', pin);
+  estado = {pin, ...data, salvo: !!(salvo || lembrar)};
+  telaFunc();
+}
+
+function telaFunc(){
+  const s = estado, prim = esc(s.nome.split(' ')[0]);
+  const auto = s.salvo && LS.get('ponto_auto') === '1';
+  $('#cx').innerHTML = `<h2>Olá, ${prim}</h2>
+  ${s.hoje.length ? `<ul class="hoje">${s.hoje.map(b => `<li><span>${NOMES[b.tipo] || 'Registro'}</span><b>${hora(b.momento)}</b></li>`).join('')}</ul>`
+                  : '<p class="vazio">Nenhum registro hoje.</p>'}
+  <button class="grande" id="bater">Registrar ${NOMES[s.proxima].toLowerCase()}</button>
+  <p class="msg" id="msg">${s.exige_local ? 'Sua localização será conferida.' : ''}</p>
+  <div class="rodape">${s.salvo
+    ? `<label class="chk"><input type="checkbox" id="auto" ${auto ? 'checked' : ''}> Bater automaticamente ao abrir o app</label>
+       <button class="txt" id="esq">Não sou ${prim} · esquecer este aparelho</button>`
+    : `<button class="txt" id="volt">Voltar</button>`}</div>`;
+  $('#bater').onclick = registrar;
+  if (s.salvo) {
+    $('#auto').onchange = e => LS.set('ponto_auto', e.target.checked ? '1' : null);
+    $('#esq').onclick = () => { LS.set('ponto_pin', null); LS.set('ponto_auto', null); teclado(); };
+    if (auto && !s.autoFeito) { s.autoFeito = true; contagem(); }
+  } else {
+    $('#volt').onclick = () => teclado();
+    timers.push(setTimeout(() => { if (estado === s && $('#bater') && !$('#bater').disabled) teclado(); }, 30000));
+  }
+}
+
+function contagem(){
+  const btn = $('#bater'); let n = 3;
+  const txt = () => btn.textContent = `Registrando ${NOMES[estado.proxima].toLowerCase()} em ${n}… (toque p/ cancelar)`;
+  txt();
+  const t = setInterval(() => { n--; if (n <= 0) { clearInterval(t); registrar(); } else txt(); }, 1000);
+  timers.push(t);
+  btn.onclick = () => { clearInterval(t); btn.textContent = `Registrar ${NOMES[estado.proxima].toLowerCase()}`; btn.onclick = registrar; };
+}
+
+function pegaLocal(){
+  return new Promise(ok => {
+    if (!navigator.geolocation) return ok(null);
+    navigator.geolocation.getCurrentPosition(p => ok(p.coords), () => ok(null), {enableHighAccuracy: true, timeout: 12000, maximumAge: 30000});
+  });
+}
+
+async function registrar(){
+  const s = estado, btn = $('#bater'), msg = $('#msg');
+  btn.disabled = true; btn.onclick = null;
+  let lat = null, lng = null;
+  if (s.exige_local) {
+    btn.textContent = 'Pegando localização…';
+    const c = await pegaLocal(); if (c) { lat = c.latitude; lng = c.longitude; }
+  }
+  btn.textContent = 'Registrando…';
+  const {data, error} = await sb.rpc('bater_ponto', {p_pin: s.pin, p_lat: lat, p_lng: lng, p_aparelho: navigator.userAgent});
+  if (!$('#cx') || estado !== s) return;
+  if (error || data.erro) {
+    btn.disabled = false; btn.textContent = 'Tentar de novo'; btn.onclick = registrar;
+    msg.className = 'msg erro'; msg.textContent = error ? 'Sem conexão. Tente de novo.' : data.erro;
+    return;
+  }
+  $('#cx').innerHTML = `<div class="sucesso"><div class="check">✓</div><h2>${NOMES[data.tipo]} registrada</h2><p>${esc(s.nome)} · ${hora(data.momento)}</p></div>`;
+  timers.push(setTimeout(() => s.salvo ? identificar(s.pin, true) : teclado(), s.salvo ? 8000 : 5000));
+}
+
+// =====================================================================
+//  PAINEL DO GESTOR
+// =====================================================================
+const G = {func: [], aba: 'agora', fid: null, mes: null};
+
+async function gestor(){
+  const {data: {session}} = await sb.auth.getSession();
+  if (!session) return login();
+  app.innerHTML = `${topo('Painel do gestor', `<nav class="abas">${[['agora','Agora'],['espelho','Espelho e banco'],['func','Funcionários'],['emp','Empresa e aparência']].map(([k, t]) => `<button data-a="${k}">${t}</button>`).join('')}
+  <button data-sair>Sair</button></nav>`)}<main class="wrap painel" id="cont"><p class="carregando">Carregando…</p></main>`;
+  montaTopo(); carregaVisual();
+  app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { G.aba = b.dataset.a; aba(); });
+  app.querySelector('[data-sair]').onclick = async () => { await sb.auth.signOut(); rota(); };
+  try { await carregaFunc(); aba(); }
+  catch (e) { $('#cont').innerHTML = `<p class="erro">Erro ao carregar: ${esc(e.message)}</p>`; }
+}
+function aba(){
+  limparTimers();
+  app.querySelectorAll('[data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === G.aba));
+  const fn = {agora: abaAgora, espelho: abaEspelho, func: abaFunc, emp: abaEmp}[G.aba];
+  fn().catch(e => { if ($('#cont')) $('#cont').innerHTML = `<p class="erro">Erro: ${esc(e.message)}</p>`; });
+}
+async function carregaFunc(){
+  G.func = chk(await sb.from('funcionarios').select('*').order('nome')).map(f => { const {pin_hash, ...r} = f; return {...r, temPin: !!pin_hash}; });
+}
+
+function login(msg){
+  app.innerHTML = `${topo('Painel do gestor', '<a class="link" href="#">Tela de ponto</a>')}
+  <main class="wrap"><form class="card login" id="lf"><h2>Entrar</h2>
+  <label>E-mail<input id="le" type="email" required autocomplete="username"></label>
+  <label>Senha<input id="ls" type="password" required autocomplete="current-password"></label>
+  <button class="pri">Entrar</button><p class="msg erro">${esc(msg || '')}</p></form></main>`;
+  montaTopo(); carregaVisual();
+  $('#lf').onsubmit = async e => {
+    e.preventDefault();
+    const {error} = await sb.auth.signInWithPassword({email: $('#le').value.trim(), password: $('#ls').value});
+    error ? login('E-mail ou senha incorretos') : gestor();
+  };
+}
+
+// ---------- cálculo de um dia ----------
+function calcDia(f, ds, bs, aj, hoje){
+  const t = bs.map(b => +new Date(b.momento));
+  let trab = 0;
+  for (let i = 0; i + 1 < t.length; i += 2) trab += (t[i + 1] - t[i]) / 6e4;
+  const aberto = t.length % 2 === 1;
+  const futuro = ds > hoje, antes = ds < f.inicio;
+  const prev = antes ? 0 : (f.jornada?.[dow(ds)] ?? 0);
+  const ajm = aj.reduce((s, a) => s + a.minutos, 0);
+  let saldo = 0, conta = false;
+  if (!antes && !futuro) {
+    const fechado = ds < hoje || (t.length > 0 && !aberto && !(f.almoco_min > 0 && t.length === 2));
+    if (fechado) { let d = Math.round(trab) - prev; if (Math.abs(d) <= f.tolerancia_min) d = 0; saldo += d; conta = true; }
+    if (ajm) { saldo += ajm; conta = true; }
+  }
+  const agora = aberto && ds === hoje ? trab + (Date.now() - t[t.length - 1]) / 6e4 : trab;
+  return {trab: Math.round(agora), prev, saldo, conta, aberto, futuro, antes, ajm};
+}
+
+// ---------- ABA: AGORA ----------
+async function abaAgora(){
+  const c = $('#cont');
+  const draw = async () => {
+    const h = hojeStr();
+    const bs = chk(await sb.from('batidas').select('funcionario_id,momento').gte('momento', ini(h)).lt('momento', ini(addDia(h, 1))).order('momento'));
+    if (!$('#cont') || G.aba !== 'agora') return;
+    const ativos = G.func.filter(f => f.ativo);
+    if (!ativos.length) { c.innerHTML = `<div class="card"><h2>Nenhum funcionário ainda</h2><p>Cadastre na aba <b>Funcionários</b>.</p></div>`; return; }
+    const cont = {trab: 0, alm: 0, saiu: 0, nao: 0};
+    const cards = ativos.map(f => {
+      const b = bs.filter(x => x.funcionario_id === f.id);
+      const n = b.length, ult = b[n - 1];
+      let st;
+      if (!n) st = ['nao', 'Não chegou'];
+      else if (n % 2) st = ['trab', 'Trabalhando desde ' + hora(ult.momento)];
+      else if (f.almoco_min > 0 && n === 2) st = ['alm', 'No almoço desde ' + hora(ult.momento)];
+      else st = ['saiu', 'Saiu às ' + hora(ult.momento)];
+      cont[st[0]]++;
+      const d = calcDia(f, h, b, [], h);
+      return `<div class="card fc" data-f="${f.id}"><h3>${esc(f.nome)}</h3><span class="st ${st[0]}">${st[1]}</span>
+        <div class="horas">${b.length ? b.map(x => hora(x.momento)).join(' · ') : 'Sem registros'}</div>
+        <div class="horas">Trabalhado hoje: <b>${fmtHM(d.trab)}</b> de ${fmtHM(d.prev)}</div></div>`;
+    }).join('');
+    c.innerHTML = `<h2>Hoje, ${new Date().toLocaleDateString('pt-BR', {timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long'})}</h2>
+      <p class="resumo"><span><b>${cont.trab}</b> trabalhando</span><span><b>${cont.alm}</b> no almoço</span><span><b>${cont.saiu}</b> já saíram</span><span><b>${cont.nao}</b> não chegaram</span></p>
+      <div class="cards">${cards}</div><p class="dica">Atualiza sozinho a cada 30 segundos. Toque num funcionário para ver o espelho do mês.</p>`;
+    c.querySelectorAll('[data-f]').forEach(el => el.onclick = () => { G.fid = el.dataset.f; G.aba = 'espelho'; aba(); });
+  };
+  await draw();
+  timers.push(setInterval(() => draw().catch(() => {}), 30000));
+}
+
+// ---------- busca tudo de um funcionário (paginado) ----------
+async function todos(tab, cols, fid){
+  let out = [], de = 0;
+  for (;;) {
+    const d = chk(await sb.from(tab).select(cols).eq('funcionario_id', fid).order('id').range(de, de + 999));
+    out = out.concat(d); if (d.length < 1000) break; de += 1000;
+  }
+  return out;
+}
+
+// ---------- ABA: ESPELHO E BANCO DE HORAS ----------
+async function abaEspelho(){
+  const c = $('#cont');
+  if (!G.func.length) { c.innerHTML = `<div class="card"><h2>Nenhum funcionário ainda</h2><p>Cadastre na aba <b>Funcionários</b>.</p></div>`; return; }
+  if (!G.func.some(f => f.id === G.fid)) G.fid = (G.func.find(f => f.ativo) || G.func[0]).id;
+  G.mes ||= hojeStr().slice(0, 7);
+  const f = G.func.find(x => x.id === G.fid);
+  c.innerHTML = `<div class="barra"><select id="ef" aria-label="Funcionário">${G.func.map(x => `<option value="${x.id}" ${x.id === G.fid ? 'selected' : ''}>${esc(x.nome)}${x.ativo ? '' : ' (inativo)'}</option>`).join('')}</select>
+    <input type="month" id="em" value="${G.mes}" aria-label="Mês">
+    <button class="sec" id="nb">+ Batida manual</button><button class="sec" id="na">+ Ajuste</button><button class="sec" id="csv">Exportar CSV</button></div>
+    <div id="res"><p class="carregando">Calculando…</p></div>`;
+  $('#ef').onchange = e => { G.fid = e.target.value; abaEspelho(); };
+  $('#em').onchange = e => { if (e.target.value) { G.mes = e.target.value; abaEspelho(); } };
+  $('#nb').onclick = () => novaBatida(f);
+  $('#na').onclick = () => novoAjuste(f);
+
+  const [bsT, ajT] = await Promise.all([todos('batidas', 'id,momento,origem,motivo,distancia_m', f.id), todos('ajustes', 'id,data,minutos,motivo', f.id)]);
+  if (!$('#res') || G.fid !== f.id) return;
+  bsT.sort((a, b) => new Date(a.momento) - new Date(b.momento));
+  const porDia = {}, ajDia = {};
+  bsT.forEach(b => (porDia[diaDe(b.momento)] ||= []).push(b));
+  ajT.forEach(a => (ajDia[a.data] ||= []).push(a));
+  const hoje = hojeStr();
+
+  // banco acumulado até hoje
+  let banco = f.saldo_inicial_min || 0;
+  const primeiros = [f.inicio, ...Object.keys(porDia), ...Object.keys(ajDia)].sort()[0];
+  for (let d = primeiros; d <= hoje; d = addDia(d, 1)) banco += calcDia(f, d, porDia[d] || [], ajDia[d] || [], hoje).saldo;
+
+  // mês escolhido
+  const [ano, mes] = G.mes.split('-').map(Number);
+  const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+  let tTrab = 0, tPrev = 0, tSaldo = 0;
+  const linhas = [];
+  for (let i = 1; i <= ultimo; i++) {
+    const ds = `${G.mes}-${String(i).padStart(2, '0')}`;
+    const b = porDia[ds] || [], a = ajDia[ds] || [];
+    const r = calcDia(f, ds, b, a, hoje);
+    if (!r.futuro && !r.antes) { tTrab += r.trab; tPrev += r.prev; tSaldo += r.saldo; }
+    linhas.push({ds, b, a, r});
+  }
+  G.csv = {f, linhas};
+
+  $('#res').innerHTML = `<div class="kpis">
+      <div><small>Trabalhado no mês</small><strong>${fmtHM(tTrab)}</strong><small>previsto até hoje ${fmtHM(tPrev)}</small></div>
+      <div><small>Saldo do mês</small><strong class="${clsSaldo(tSaldo)}">${fmtSaldo(tSaldo)}</strong><small>tolerância ${f.tolerancia_min} min/dia</small></div>
+      <div class="banco"><small>Banco de horas hoje</small><strong>${fmtSaldo(banco)}</strong><small>desde ${f.inicio.split('-').reverse().join('/')}</small></div></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Dia</th><th>Batidas</th><th>Trabalhado</th><th>Previsto</th><th>Saldo</th><th>Observações</th></tr></thead><tbody>
+    ${linhas.map(({ds, b, a, r}) => `<tr class="${r.futuro || r.antes ? 'fut' : ''} ${[0, 6].includes(dow(ds)) ? 'fds' : ''}">
+      <td>${DIAS[dow(ds)]} ${ds.slice(8)}</td>
+      <td>${b.map(x => `<button class="chip ${x.origem === 'manual' ? 'man' : ''}" data-b="${x.id}" title="${esc(x.motivo || '')}">${hora(x.momento)}${x.origem === 'manual' ? '*' : ''}</button>`).join('')}</td>
+      <td>${b.length || r.trab ? fmtHM(r.trab) + (r.aberto && ds === hoje ? '…' : '') : ''}</td>
+      <td>${r.prev ? fmtHM(r.prev) : ''}</td>
+      <td class="${clsSaldo(r.saldo)}">${r.conta && (r.saldo || b.length || r.prev) ? fmtSaldo(r.saldo) : ''}</td>
+      <td>${r.aberto && ds < hoje ? '<span class="aviso">Batida faltando</span> ' : ''}${!b.length && r.prev && ds < hoje && !r.antes && !a.length ? '<span class="aviso">Falta</span> ' : ''}${a.map(x => `<button class="chip aj" data-j="${x.id}">${esc(x.motivo)} ${fmtSaldo(x.minutos)}</button>`).join('')}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="dica">* batida lançada pelo gestor. Toque numa batida ou ajuste para ver ou excluir.</p>`;
+
+  $('#res').querySelectorAll('[data-b]').forEach(el => el.onclick = () => {
+    const x = bsT.find(y => y.id == el.dataset.b);
+    modal('Excluir batida?', `<p>${diaDe(x.momento).split('-').reverse().join('/')} às <b>${hora(x.momento)}</b> · ${x.origem === 'manual' ? 'lançada pelo gestor' : 'registrada no app'}${x.distancia_m != null ? ` · ${x.distancia_m} m do local` : ''}${x.motivo ? `<br>Motivo: ${esc(x.motivo)}` : ''}</p>`,
+      async () => { chk(await sb.from('batidas').delete().eq('id', x.id)); abaEspelho(); }, {ok: 'Excluir', classe: 'perigo'});
+  });
+  $('#res').querySelectorAll('[data-j]').forEach(el => el.onclick = () => {
+    const x = ajT.find(y => y.id == el.dataset.j);
+    modal('Excluir ajuste?', `<p>${x.data.split('-').reverse().join('/')} · ${esc(x.motivo)} · <b>${fmtSaldo(x.minutos)}</b></p>`,
+      async () => { chk(await sb.from('ajustes').delete().eq('id', x.id)); abaEspelho(); }, {ok: 'Excluir', classe: 'perigo'});
+  });
+  $('#csv').onclick = exportarCSV;
+}
+
+function novaBatida(f){
+  const fm = modal('Batida manual · ' + f.nome, `<div class="grid2"><label>Dia<input type="date" name="d" required value="${hojeStr()}"></label>
+    <label>Hora<input type="time" name="h" required></label></div>
+    <label>Motivo<input name="m" required placeholder="Ex.: esqueceu de bater, celular sem bateria"></label>`,
+    async fm => {
+      const d = fm.d.value, h = fm.h.value, m = fm.m.value.trim();
+      if (!m) throw new Error('Informe o motivo');
+      chk(await sb.from('batidas').insert({funcionario_id: f.id, momento: `${d}T${h}:00-03:00`, tipo: 'manual', origem: 'manual', motivo: m}));
+      abaEspelho();
+    });
+}
+
+function novoAjuste(f){
+  modal('Ajuste no banco · ' + f.nome, `<div class="grid2"><label>Dia<input type="date" name="d" required value="${hojeStr()}"></label>
+    <label>Tipo<select name="s"><option value="1">Somar horas (crédito)</option><option value="-1">Descontar horas</option></select></label></div>
+    <label>Horas (ex.: 8:00)<input name="h" required inputmode="decimal" placeholder="8:00"></label>
+    <label>Motivo<input name="m" required placeholder="Ex.: feriado, atestado, folga compensada"></label>
+    <p class="dica">Feriado ou atestado num dia de trabalho: some as horas previstas do dia para zerar a falta.</p>`,
+    async fm => {
+      const min = Math.abs(parseHM(fm.h.value)) * +fm.s.value;
+      if (!min) throw new Error('Informe as horas');
+      chk(await sb.from('ajustes').insert({funcionario_id: f.id, data: fm.d.value, minutos: min, motivo: fm.m.value.trim()}));
+      abaEspelho();
+    });
+}
+
+function exportarCSV(){
+  const {f, linhas} = G.csv;
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [['Data', 'Dia', 'Batidas', 'Trabalhado', 'Previsto', 'Saldo', 'Observações']];
+  linhas.forEach(({ds, b, a, r}) => rows.push([ds.split('-').reverse().join('/'), DIAS[dow(ds)], b.map(x => hora(x.momento) + (x.origem === 'manual' ? '*' : '')).join(' '),
+    b.length ? fmtHM(r.trab) : '', r.prev ? fmtHM(r.prev) : '', r.conta ? fmtSaldo(r.saldo) : '', a.map(x => `${x.motivo} ${fmtSaldo(x.minutos)}`).join('; ')]));
+  const csv = '\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+  a.download = `ponto_${f.nome.replace(/[^\p{L}\d]+/gu, '_')}_${G.mes}.csv`;
+  document.body.append(a); a.click(); a.remove();
+}
+
+// ---------- ABA: FUNCIONÁRIOS ----------
+async function abaFunc(){
+  const c = $('#cont');
+  c.innerHTML = `<div class="barra"><h2 style="margin:0;flex:1">Funcionários</h2><button class="pri" id="nf">+ Novo funcionário</button></div>
+  ${G.func.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Nome</th><th>Cargo</th><th>Semana</th><th>Almoço</th><th>PIN</th><th>Local</th><th>Situação</th><th></th></tr></thead><tbody>
+  ${G.func.map(f => `<tr><td><b>${esc(f.nome)}</b></td><td>${esc(f.cargo || '')}</td><td>${fmtHM(f.jornada.reduce((s, x) => s + x, 0))}</td><td>${f.almoco_min} min</td>
+    <td>${f.temPin ? 'ok' : '<span class="aviso">sem PIN</span>'}</td><td>${f.exige_local ? 'exige GPS' : 'livre'}</td><td>${f.ativo ? 'Ativo' : 'Inativo'}</td>
+    <td><button class="sec" data-e="${f.id}">Editar</button></td></tr>`).join('')}</tbody></table></div>`
+  : `<div class="card"><p>Nenhum funcionário cadastrado. Clique em <b>+ Novo funcionário</b>.</p></div>`}`;
+  $('#nf').onclick = () => formFunc();
+  c.querySelectorAll('[data-e]').forEach(b => b.onclick = () => formFunc(G.func.find(f => f.id === b.dataset.e)));
+}
+
+function formFunc(f){
+  const novo = !f;
+  f ||= {nome: '', cargo: '', jornada: [0, 480, 480, 480, 480, 480, 240], almoco_min: 60, tolerancia_min: 10, exige_local: false, saldo_inicial_min: 0, inicio: hojeStr(), ativo: true};
+  let id = f.id;
+  const fm = modal(novo ? 'Novo funcionário' : 'Editar ' + f.nome, `
+    <label>Nome<input name="nome" required value="${esc(f.nome)}"></label>
+    <label>Cargo<input name="cargo" value="${esc(f.cargo || '')}"></label>
+    <label>Horas previstas por dia (h:mm)</label>
+    <div class="dias">${DIAS.map((d, i) => `<label>${d}<input name="j${i}" value="${f.jornada[i] ? fmtHM(f.jornada[i]) : '0'}" inputmode="decimal"></label>`).join('')}</div>
+    <p class="dica">Modelos: <button type="button" class="txt" data-p="0,480,480,480,480,480,240">Seg–Sex 8h + Sáb 4h</button> <button type="button" class="txt" data-p="0,528,528,528,528,528,0">Seg–Sex 8h48</button> <button type="button" class="txt" data-p="0,540,540,540,540,480,0">Seg–Qui 9h, Sex 8h</button></p>
+    <div class="grid2"><label>Almoço (minutos)<input name="alm" type="number" min="0" max="240" value="${f.almoco_min}"></label>
+    <label>Tolerância por dia (min)<input name="tol" type="number" min="0" max="60" value="${f.tolerancia_min}"></label>
+    <label>Banco de horas inicial (h:mm)<input name="sal" value="${fmtHM(f.saldo_inicial_min)}" placeholder="0:00 ou -2:30"></label>
+    <label>Começa a contar em<input name="ini" type="date" required value="${f.inicio}"></label></div>
+    <label>${novo ? 'PIN (4 a 6 números)' : 'Novo PIN (deixe vazio para manter)'}<input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" ${novo ? 'required' : ''} autocomplete="off"></label>
+    <label class="chk"><input type="checkbox" name="loc" ${f.exige_local ? 'checked' : ''}> Só pode bater ponto no local da empresa (GPS)</label>
+    <label class="chk"><input type="checkbox" name="atv" ${f.ativo ? 'checked' : ''}> Ativo</label>`,
+    async fm => {
+      const dados = {
+        nome: fm.nome.value.trim(), cargo: fm.cargo.value.trim() || null,
+        jornada: DIAS.map((_, i) => Math.max(0, parseHM(fm['j' + i].value))),
+        almoco_min: +fm.alm.value || 0, tolerancia_min: +fm.tol.value || 0,
+        saldo_inicial_min: parseHM(fm.sal.value), inicio: fm.ini.value,
+        exige_local: fm.loc.checked, ativo: fm.atv.checked
+      };
+      if (!id) id = chk(await sb.from('funcionarios').insert(dados).select('id').single()).id;
+      else chk(await sb.from('funcionarios').update(dados).eq('id', id));
+      const pin = fm.pin.value.trim();
+      if (pin) { const r = await sb.rpc('definir_pin', {p_id: id, p_pin: pin}); if (r.error) { await carregaFunc(); throw new Error('Dados salvos, mas o PIN não: ' + r.error.message); } }
+      await carregaFunc(); abaFunc();
+    });
+  fm.querySelectorAll('[data-p]').forEach(b => b.onclick = () => b.dataset.p.split(',').forEach((m, i) => fm['j' + i].value = +m ? fmtHM(+m) : '0'));
+}
+
+// ---------- ABA: EMPRESA E APARÊNCIA ----------
+const CORES = [['Vinho', '#7a1f3d'], ['Rosa', '#c2185b'], ['Roxo', '#5b3cc4'], ['Azul', '#1f4fd1'], ['Petróleo', '#0f5c6e'], ['Verde', '#00684a'], ['Grafite', '#2b2d33'], ['Terracota', '#b4471f']];
+async function lerLogo(file){
+  if (file.size > 8e6) throw new Error('Imagem muito grande (máx. 8 MB)');
+  const url = URL.createObjectURL(file), img = new Image();
+  await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('Não consegui abrir essa imagem')); img.src = url; });
+  const w0 = img.naturalWidth || 400, h0 = img.naturalHeight || 400, s = Math.min(1, 400 / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0 * s); c.height = Math.round(h0 * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  return c.toDataURL('image/png');
+}
+async function abaEmp(){
+  const c = $('#cont');
+  const cfg = chk(await sb.from('config').select('*').eq('id', 1).single());
+  const link = location.origin + location.pathname;
+  c.innerHTML = `<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+  <form class="card" id="cf"><h2>Empresa</h2>
+    <label>Nome que aparece na tela de ponto<input name="emp" required value="${esc(cfg.empresa)}"></label>
+    <h3 style="margin-top:20px">Local de trabalho</h3>
+    <p class="dica">Usado para quem tem "só pode bater no local". Abra esta tela <b>dentro da empresa</b> e toque em usar minha localização.</p>
+    <div class="grid2"><label>Latitude<input name="lat" value="${cfg.lat ?? ''}" inputmode="decimal"></label><label>Longitude<input name="lng" value="${cfg.lng ?? ''}" inputmode="decimal"></label></div>
+    <label>Raio permitido (metros)<input name="raio" type="number" min="30" max="5000" value="${cfg.raio_m}"></label>
+    <div class="acoes"><button type="button" class="sec" id="gps">Usar minha localização atual</button><button class="pri">Salvar</button></div>
+    <p class="msg" id="cm"></p></form>
+  <form class="card" id="ap"><h2>Aparência</h2>
+    <label>Logo da empresa (PNG com fundo transparente, ou JPG/SVG)</label>
+    <div class="prevlogo" id="pl"></div>
+    <div class="acoes" style="justify-content:flex-start;margin-top:0"><label class="sec" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:12px;margin:0;cursor:pointer">Escolher logo<input type="file" id="lf2" accept="image/*" hidden></label><button type="button" class="txt" id="rl">Remover logo</button></div>
+    <label class="chk" style="justify-content:flex-start"><input type="checkbox" id="lfu"> Colocar fundo branco atrás do logo (use se o logo for escuro)</label>
+    <label style="margin-top:18px">Cor da empresa</label>
+    <div class="cores" id="cores">${CORES.map(([n, c]) => `<label><input type="radio" name="cor" value="${c}"><span style="background:${c}"></span>${n}</label>`).join('')}
+      <label><input type="color" id="corx" aria-label="Outra cor">Outra</label></div>
+    <label>Tema deste aparelho<select id="selTema"><option value="auto">Automático (segue o celular/PC)</option><option value="claro">Claro</option><option value="escuro">Escuro</option></select></label>
+    <p class="dica">Logo e cor valem para todos os aparelhos. O tema claro/escuro é de cada aparelho (também muda no botão do topo).</p>
+    <div class="acoes"><button class="pri">Salvar aparência</button></div><p class="msg" id="am"></p></form>
+  <div class="card"><h2>Link da tela de ponto</h2><p><code>${esc(link)}</code></p>
+    <div class="acoes" style="justify-content:flex-start"><button class="sec" id="cp">Copiar link</button></div>
+    <p class="dica">No celular: abra o link no Chrome › menu ⋮ › <b>Adicionar à tela inicial</b> (iPhone: Safari › Compartilhar › Adicionar à Tela de Início). No PC: abra no Chrome e clique no ícone de instalar na barra de endereço.</p>
+    <p class="dica">Celular pessoal: marque "Lembrar neste aparelho" e depois "Bater automaticamente ao abrir". PC compartilhado: deixe sem lembrar, cada um digita o PIN.</p></div></div>`;
+  // aparência
+  const ap = $('#ap'), orig = {cor: cfg.cor, logo: cfg.logo, logo_fundo: cfg.logo_fundo};
+  let novo = {...orig};
+  const prev = () => {
+    $('#pl').innerHTML = novo.logo ? `<img src="${esc(novo.logo)}" alt="Logo" class="${novo.logo_fundo ? 'fundo' : ''}">` : '<span class="dica">Sem logo</span>';
+    ap.querySelectorAll('[name=cor]').forEach(r => r.checked = r.value.toLowerCase() === (novo.cor || '').toLowerCase());
+    if (corOk(novo.cor)) $('#corx').value = novo.cor;
+    $('#lfu').checked = !!novo.logo_fundo;
+    aplicaVisual(novo, false);
+  };
+  prev();
+  ap.querySelectorAll('[name=cor]').forEach(r => r.onchange = () => { novo.cor = r.value; prev(); });
+  $('#corx').oninput = e => { novo.cor = e.target.value; prev(); };
+  $('#lfu').onchange = e => { novo.logo_fundo = e.target.checked; prev(); };
+  $('#rl').onclick = () => { novo.logo = null; prev(); };
+  $('#lf2').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try { novo.logo = await lerLogo(file); prev(); $('#am').textContent = 'Logo carregado. Clique em Salvar aparência.'; }
+    catch (x) { $('#am').textContent = x.message; }
+  };
+  $('#selTema').value = temaAtual();
+  $('#selTema').onchange = e => aplicaTema(e.target.value);
+  ap.onsubmit = async e => {
+    e.preventDefault();
+    try { chk(await sb.from('config').update(novo).eq('id', 1)); Object.assign(orig, novo); aplicaVisual(novo); $('#am').textContent = 'Aparência salva. Os aparelhos atualizam ao abrir o app.'; }
+    catch (x) { $('#am').textContent = 'Erro: ' + x.message; }
+  };
+  timers.push({sai: () => aplicaVisual(orig, false)});
+
+  const f = $('#cf');
+  $('#gps').onclick = async () => {
+    $('#cm').textContent = 'Pegando localização…';
+    const p = await pegaLocal();
+    if (!p) { $('#cm').textContent = 'Não foi possível pegar a localização. Permita o acesso ao local no navegador.'; return; }
+    f.lat.value = p.latitude.toFixed(6); f.lng.value = p.longitude.toFixed(6);
+    $('#cm').textContent = `Localização capturada (precisão ~${Math.round(p.accuracy)} m). Clique em Salvar.`;
+  };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const num = v => v.trim() === '' ? null : Number(v.replace(',', '.'));
+    try {
+      chk(await sb.from('config').update({empresa: f.emp.value.trim(), lat: num(f.lat.value), lng: num(f.lng.value), raio_m: +f.raio.value || 150}).eq('id', 1));
+      $('#cm').textContent = 'Salvo.'; aplicaVisual({empresa: f.emp.value.trim()});
+    } catch (x) { $('#cm').textContent = 'Erro: ' + x.message; }
+  };
+  $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(link); $('#cp').textContent = 'Copiado'; } catch { $('#cp').textContent = 'Copie o link acima'; } };
+}
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+rota();
+}
+</script>
+</body>
+</html>
