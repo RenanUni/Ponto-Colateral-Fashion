@@ -1,6 +1,6 @@
 // Service worker simples: deixa o app instalável e abre a tela mesmo com internet ruim.
 // O registro do ponto SEMPRE precisa de internet (a hora vem do servidor).
-const CACHE = 'ponto-v1';
+const CACHE = 'ponto-v2';
 const ARQUIVOS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

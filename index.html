@@ -54,6 +54,13 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--c
 .abas button{background:transparent;color:#fff;opacity:.85;font-weight:500;padding:0 12px}
 .abas button.on{background:#fff;color:var(--cor-esc);opacity:1}
 </style>
+<style>
+/* logo redondo */
+.marca img,.logogrande img,.prevlogo img{aspect-ratio:1;object-fit:contain;border-radius:50%;background:#fff;padding:4px;max-width:none}
+.marca img{width:40px;height:40px}
+.logogrande img{width:96px;height:96px;padding:8px;box-shadow:0 6px 20px #0003}
+.prevlogo img{width:64px;height:64px}
+</style>
 <div id="app"><p class="wrap carregando">Carregando…</p></div>
 
 <style>
@@ -80,6 +87,18 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--c
 .hoje b{font-variant-numeric:tabular-nums}
 .vazio{color:var(--sub);margin:0 0 16px}
 .rodape{margin-top:16px;display:grid;gap:8px;justify-items:center}
+.largo{width:100%;margin-top:10px;min-height:52px;font-weight:600}
+.bancobig{background:var(--cor);color:var(--sobre);border-radius:18px;padding:18px;margin:4px 0 14px;display:grid;gap:2px}
+.bancobig strong{font:700 46px/1.05 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.bancobig small{opacity:.85}
+.mesnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mesnav button{width:48px;padding:0;font-size:24px}.mesnav button:disabled{opacity:.35}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mini div{background:var(--suave);border-radius:14px;padding:10px 12px;display:grid}
+.mini small{color:var(--sub);font-size:13px}.mini b{font:700 22px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.lista-dias{list-style:none;margin:0 0 10px;padding:0;text-align:left}
+.lista-dias li{display:grid;grid-template-columns:4.6em 1fr auto;gap:8px;align-items:start;padding:9px 2px;border-bottom:1px solid var(--linha);font-size:15px;font-variant-numeric:tabular-nums}
+.lista-dias .d{color:var(--sub);font-size:13px;padding-top:2px}.lista-dias .s{font-weight:600}
 .sucesso .check{width:88px;height:88px;margin:4px auto 14px;border-radius:50%;background:var(--ok);color:#fff;font:700 50px/88px sans-serif;animation:pop .35s ease-out}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 .sucesso p{color:var(--sub);margin:0}
@@ -137,12 +156,14 @@ tr.fut td{color:var(--sub);opacity:.6}tr.fds td:first-child{color:var(--sub)}
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
 <script>
 {
 // ====================== CONFIGURAÇÃO ======================
-// Cole aqui os dados do seu projeto (Supabase > Project Settings > API)
-const SUPABASE_URL = 'https://mbjlyabpotnxcflfwozk.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_sjI55b2v0hwNYSgklcyCAw_HRr30PV4';
+// Os dados do Supabase ficam no arquivo config.js (assim, atualizar este index.html não apaga a chave).
+const CFG = window.PONTO_CONFIG || {};
+const SUPABASE_URL = String(CFG.url || 'COLE_A_PROJECT_URL_AQUI').trim().replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
+const SUPABASE_KEY = String(CFG.key || 'COLE_A_CHAVE_ANON_PUBLIC_AQUI').trim();
 // ==========================================================
 
 const TZ = 'America/Sao_Paulo';
@@ -175,7 +196,7 @@ const parseHM = s => {
 };
 const chk = r => { if (r.error) throw new Error(r.error.message); return r.data; };
 
-const configurado = !SUPABASE_URL.startsWith('COLE');
+const configurado = !SUPABASE_URL.startsWith('COLE') && !SUPABASE_KEY.startsWith('COLE');
 const sb = configurado && window.supabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 // ---------- aparência: cor, logo e tema ----------
@@ -235,7 +256,7 @@ addEventListener('hashchange', rota);
 function telaSetup(){
   app.innerHTML = `${topo()}
   <main class="wrap painel"><div class="card"><h2>Falta configurar</h2>
-  <p>Abra o arquivo <b>index.html</b> e cole a <b>Project URL</b> e a chave <b>anon public</b> do Supabase nas linhas marcadas como CONFIGURAÇÃO.</p></div></main>`;
+  <p>Abra o arquivo <b>config.js</b> e cole a <b>Project URL</b> e a <b>Publishable key</b> do Supabase entre os apóstrofos.</p></div></main>`;
   montaTopo();
 }
 
@@ -330,12 +351,14 @@ function telaFunc(){
   ${s.hoje.length ? `<ul class="hoje">${s.hoje.map(b => `<li><span>${NOMES[b.tipo] || 'Registro'}</span><b>${hora(b.momento)}</b></li>`).join('')}</ul>`
                   : '<p class="vazio">Nenhum registro hoje.</p>'}
   <button class="grande" id="bater">Registrar ${NOMES[s.proxima].toLowerCase()}</button>
+  <button class="sec largo" id="vbanco">Ver meu banco de horas</button>
   <p class="msg" id="msg">${s.exige_local ? 'Sua localização será conferida.' : ''}</p>
   <div class="rodape">${s.salvo
     ? `<label class="chk"><input type="checkbox" id="auto" ${auto ? 'checked' : ''}> Bater automaticamente ao abrir o app</label>
        <button class="txt" id="esq">Não sou ${prim} · esquecer este aparelho</button>`
     : `<button class="txt" id="volt">Voltar</button>`}</div>`;
   $('#bater').onclick = registrar;
+  $('#vbanco').onclick = () => { limparTimers(); const b = $('#bater'); if (b) b.onclick = null; meuBanco(); };
   if (s.salvo) {
     $('#auto').onchange = e => LS.set('ponto_auto', e.target.checked ? '1' : null);
     $('#esq').onclick = () => { LS.set('ponto_pin', null); LS.set('ponto_auto', null); teclado(); };
@@ -353,6 +376,54 @@ function contagem(){
   const t = setInterval(() => { n--; if (n <= 0) { clearInterval(t); registrar(); } else txt(); }, 1000);
   timers.push(t);
   btn.onclick = () => { clearInterval(t); btn.textContent = `Registrar ${NOMES[estado.proxima].toLowerCase()}`; btn.onclick = registrar; };
+}
+
+// ---------- MEU BANCO DE HORAS (funcionário) ----------
+async function meuBanco(mes){
+  const s = estado; if (!s) return teclado();
+  mes ||= hojeStr().slice(0, 7);
+  $('#cx').innerHTML = '<p class="carregando">Calculando seu banco de horas…</p>';
+  if (!s.dados) {
+    const {data, error} = await sb.rpc('meu_banco', {p_pin: s.pin});
+    if (!$('#cx') || estado !== s) return;
+    if (error || data?.erro) {
+      $('#cx').innerHTML = `<h2>Não deu para abrir</h2><p class="vazio">${esc(error ? (/meu_banco/.test(error.message) ? 'O gestor precisa atualizar o banco de dados (função meu_banco).' : 'Sem conexão. Tente de novo.') : data.erro)}</p><button class="sec largo" id="vv">Voltar</button>`;
+      $('#vv').onclick = telaFunc; return;
+    }
+    s.dados = data;
+  }
+  const f = s.dados.func, hoje = hojeStr();
+  const porDia = {}, ajDia = {};
+  s.dados.batidas.forEach(b => (porDia[diaDe(b.momento)] ||= []).push(b));
+  s.dados.ajustes.forEach(a => (ajDia[a.data] ||= []).push(a));
+  let banco = f.saldo_inicial_min || 0;
+  const prim = [f.inicio, ...Object.keys(porDia), ...Object.keys(ajDia)].sort()[0];
+  for (let d = prim; d <= hoje; d = addDia(d, 1)) banco += calcDia(f, d, porDia[d] || [], ajDia[d] || [], hoje).saldo;
+  const [ano, m] = mes.split('-').map(Number), ult = new Date(Date.UTC(ano, m, 0)).getUTCDate();
+  let tTrab = 0, tSaldo = 0; const dias = [];
+  for (let i = 1; i <= ult; i++) {
+    const ds = `${mes}-${String(i).padStart(2, '0')}`, b = porDia[ds] || [], a = ajDia[ds] || [];
+    const r = calcDia(f, ds, b, a, hoje);
+    if (r.futuro || r.antes) continue;
+    tTrab += r.trab; tSaldo += r.saldo;
+    if (b.length || r.prev || a.length) dias.push({ds, b, a, r});
+  }
+  const nomeMes = new Date(Date.UTC(ano, m - 1, 15)).toLocaleDateString('pt-BR', {month: 'long', year: 'numeric', timeZone: 'UTC'}).replace(/^./, c => c.toUpperCase());
+  const mesAnt = new Date(Date.UTC(ano, m - 2, 15)).toISOString().slice(0, 7), mesProx = new Date(Date.UTC(ano, m, 15)).toISOString().slice(0, 7);
+  $('#cx').innerHTML = `<h2>Meu banco de horas</h2>
+    <div class="bancobig"><small>Banco de horas hoje</small><strong>${fmtSaldo(banco)}</strong><small>${banco > 0 ? 'horas a seu favor' : banco < 0 ? 'horas a compensar' : 'tudo em dia'}</small></div>
+    <div class="mesnav"><button class="sec" id="ma" aria-label="Mês anterior" ${mesAnt < f.inicio.slice(0, 7) ? 'disabled' : ''}>‹</button><b>${nomeMes}</b><button class="sec" id="mp" aria-label="Próximo mês" ${mesProx > hoje.slice(0, 7) ? 'disabled' : ''}>›</button></div>
+    <div class="mini"><div><small>Trabalhado no mês</small><b>${fmtHM(tTrab)}</b></div><div><small>Saldo do mês</small><b class="${clsSaldo(tSaldo)}">${fmtSaldo(tSaldo)}</b></div></div>
+    ${dias.length ? `<ul class="lista-dias">${dias.reverse().map(({ds, b, a, r}) => `<li><span class="d">${DIAS[dow(ds)]} ${ds.slice(8)}/${ds.slice(5, 7)}</span>
+      <span class="h">${b.length ? b.map(x => hora(x.momento) + (x.origem === 'manual' ? '*' : '')).join(' · ') : (r.prev && !a.length && ds < hoje ? '<span class="aviso">Falta</span>' : '')}${a.map(x => `<br><span class="dica">${esc(x.motivo)} ${fmtSaldo(x.minutos)}</span>`).join('')}${r.aberto && ds < hoje ? '<br><span class="aviso">Batida faltando</span>' : ''}</span>
+      <span class="s ${clsSaldo(r.saldo)}">${r.conta && (r.saldo || b.length || r.prev) ? fmtSaldo(r.saldo) : (ds === hoje ? 'hoje' : '')}</span></li>`).join('')}</ul>`
+      : '<p class="vazio">Nenhum registro neste mês.</p>'}
+    <p class="dica">* ajustado pelo gestor. Diferenças de até ${f.tolerancia_min} min por dia não contam. Viu algo errado? Fale com o gestor.</p>
+    <button class="grande" id="vv">Voltar</button>`;
+  $('#vv').onclick = () => { s.dados = null; telaFunc(); };
+  $('#ma').onclick = () => meuBanco(mesAnt);
+  $('#mp').onclick = () => meuBanco(mesProx);
+  if (!s.salvo) timers.push(setTimeout(() => { if (estado === s && $('.bancobig')) teclado(); }, 60000));
 }
 
 function pegaLocal(){
