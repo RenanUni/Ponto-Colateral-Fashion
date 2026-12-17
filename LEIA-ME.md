@@ -35,7 +35,56 @@ A URL termina em `.supabase.co`, sem o `/rest/v1/` do final. Como os dados ficam
 - No painel, abra **Empresa e aparência**. Lá você sobe o logo (de preferência um PNG com fundo transparente), escolhe a cor da empresa e clica em **Salvar aparência**. Logo e cor passam a valer em todos os aparelhos.
 - Se o logo for escuro, marque a opção "fundo branco atrás do logo" para ele aparecer também no tema escuro.
 - O tema **claro, escuro ou automático** é escolhido em cada aparelho, pelo botão redondo no topo. No automático, o app segue o modo do celular ou do PC.
-- Se você já tinha rodado o `schema.sql`, rode de novo: o arquivo só adiciona as colunas novas e não apaga nada.
+- Se o banco já estava criado, rode o `schema.sql` inteiro de novo: ele só acrescenta o que falta e não apaga dados.
+
+## Fiscal de horas (link `#fiscal`)
+- No painel, em **Funcionários**, edite a pessoa e escolha **Função no app: Fiscal de horas**. Crie para ela um PIN de **6 números**.
+- O fiscal abre o link do ponto com `#fiscal` no final (o link aparece em **Empresa e aparência**) e entra com o PIN.
+- **Dia a dia:** mostra quem chegou, saiu para o almoço, voltou e foi embora, com os horários. Dá para ver os dias anteriores pelas setas.
+- **Histórico:** ele escolhe o funcionário e vê o banco de horas e os meses anteriores.
+- **Ajustar horas:** escolhe adicionar ou retirar, a quantidade de horas, o dia e o motivo. Ele só pode desfazer os ajustes que ele mesmo fez.
+- O fiscal não vê GPS nem anexos e não mexe em batidas, cadastros ou configurações.
+- Tudo o que o fiscal fizer, inclusive nas horas dele mesmo, aparece para você na aba **Alterações**, com um contador de novidades.
+- O fiscal continua batendo ponto normalmente, com o mesmo PIN.
+
+## Férias, folga e atestado
+- Em **Espelho e banco**, clique em **+ Férias, folga ou atestado**. Escolha o tipo e as datas e, se quiser, anexe o PDF ou a foto do atestado.
+- Férias, folga e atestado: o dia fica zerado e não conta como falta.
+- Folga pelo banco de horas: o dia desconta do banco.
+- Para abrir o anexo ou excluir o lançamento, toque no selo do dia (por exemplo, "Atestado").
+
+## Relatório de horas (PDF)
+- **Gestor:** em **Espelho e banco**, clique em **Relatório PDF** a qualquer momento e para qualquer mês. Dá para gerar de um funcionário ou de todos, um por página.
+- **Fiscal:** o botão **Imprimir relatório de horas** aparece só no fechamento, dos 3 últimos dias do mês até o dia 10 do mês seguinte.
+- **Folha 1:** o mês inteiro (todos os dias com entrada, almoço, volta, saída e observações), os totais, o banco de horas e as assinaturas.
+- **Folha 2:** só aparece se houver ajustes de horas, férias, folgas ou atestados no mês, com os detalhes.
+- **Depois:** cada atestado numa folha inteira, como cópia, com o mesmo cabeçalho. Vale para foto ou PDF; do PDF sai a primeira página.
+- Para salvar, toque em **Imprimir ou salvar PDF** e escolha "Salvar como PDF".
+
+## Feriados (aba Feriados)
+- Entram sozinhos os feriados nacionais, o de São Paulo (9 de julho) e os da capital (25 de janeiro e Corpus Christi).
+- Para cada dia, você escolhe como fica:
+  - **Folga abonada:** o dia fica zerado, e quem trabalhar ganha as horas no banco.
+  - **Meio período:** conta metade da jornada do dia.
+  - **Folga pelo banco:** desconta do banco de horas.
+  - **Dia normal:** conta como qualquer dia de trabalho.
+- Os pontos facultativos (Carnaval, Quarta de Cinzas, vésperas de Natal e Ano Novo) vêm como "A decidir" e contam como dia normal até você escolher.
+- O botão **+ Emenda ou folga da empresa** serve para emendas de feriado e folgas que a empresa der.
+- Quem trabalhar num sábado ou numa folga abonada ganha as horas no banco automaticamente.
+
+## Pedido de ajuste (funcionário)
+- Depois do PIN, o funcionário toca em **Pedir ajuste** e escolhe o que aconteceu: esqueci de bater, saí ou cheguei com autorização, hora extra ou outro.
+- Se ficou faltando uma batida nos últimos dias, o app avisa o funcionário.
+- Você responde na aba **Pedidos** (o contador vermelho mostra quantos estão esperando), e o fiscal responde na tela Dia a dia.
+- "Esqueci de bater" aprovado lança a batida. Os outros tipos viram adição ou retirada de horas.
+- O que o fiscal decidir aparece na aba Alterações. O funcionário vê a resposta em **Ver meu banco de horas**.
+
+## Batidas esquecidas
+- Na aba **Agora** aparece um aviso com quem ficou com batida faltando nos últimos 7 dias, e um botão para lançar a batida que faltou.
+
+## Foto e cor
+- **Foto:** em **Funcionários › Editar › Escolher foto**. Ela aparece no ponto, no painel e no app do fiscal.
+- **Cor:** cada pessoa escolhe a sua no botão de paleta do topo. Vale só para o aparelho dela. A cor da empresa continua sendo o padrão.
 
 ## Banco de horas do funcionário
 Depois de digitar o PIN, o funcionário toca em **Ver meu banco de horas** e vê o saldo acumulado, o total do mês e as batidas de cada dia, só os dele. Ele pode voltar aos meses anteriores pelas setas.

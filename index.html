@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script>{try{const d=document.documentElement,t=localStorage.getItem('ponto_tema');if(t==='claro')d.dataset.theme='light';if(t==='escuro')d.dataset.theme='dark';const v=JSON.parse(localStorage.getItem('ponto_visual')||'null');if(v&&/^#[0-9a-f]{6}$/i.test(v.cor||''))d.style.setProperty('--cor',v.cor)}catch(e){}}</script>
+<script>{try{const d=document.documentElement,t=localStorage.getItem('ponto_tema');if(t==='claro')d.dataset.theme='light';if(t==='escuro')d.dataset.theme='dark';const v=JSON.parse(localStorage.getItem('ponto_visual')||'null'),p=localStorage.getItem('ponto_cor_pessoal'),c=/^#[0-9a-f]{6}$/i.test(p||'')?p:(v&&v.cor);if(/^#[0-9a-f]{6}$/i.test(c||''))d.style.setProperty('--cor',c)}catch(e){}}</script>
 <style>
 :root{color-scheme:light dark;--cor:#7a1f3d;--sobre:#fff;
 --bg:light-dark(#f5f4f2,#0d0d10);--card:light-dark(#fff,#17171b);--ink:light-dark(#17161a,#ecebef);--sub:light-dark(#625f67,#a3a0aa);--linha:light-dark(#e6e3e8,#2a2930);--campo:light-dark(#fff,#101013);
@@ -48,8 +48,8 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--c
 .marca small{display:block;font:500 12px Inter,sans-serif;opacity:.75}
 .dir{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .topo .link{color:#fff;opacity:.85;font-size:14px;padding:0 6px}
-.tema{background:#ffffff1f;color:#fff;width:44px;padding:0;display:grid;place-items:center}
-.tema svg{width:20px;height:20px}
+.tema,.corbtn{background:#ffffff1f;color:#fff;width:44px;padding:0;display:grid;place-items:center}
+.tema svg,.corbtn svg{width:20px;height:20px}
 .abas{display:flex;gap:4px;flex-wrap:wrap;padding:6px 0}
 .abas button{background:transparent;color:#fff;opacity:.85;font-weight:500;padding:0 12px}
 .abas button.on{background:#fff;color:var(--cor-esc);opacity:1}
@@ -61,11 +61,104 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--c
 .logogrande img{width:96px;height:96px;padding:8px;box-shadow:0 6px 20px #0003}
 .prevlogo img{width:64px;height:64px}
 </style>
+<style>
+/* fotos, fiscal, afastamentos */
+.av{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;background:var(--suave);color:var(--cor);font:700 17px "Inter Tight",sans-serif;border:2px solid var(--card)}
+.av.g{width:84px;height:84px;font-size:28px}.av.p{width:30px;height:30px;font-size:11px;border-width:1px}
+.fhead{display:flex;gap:12px;align-items:center;margin-bottom:10px;text-align:left}.fhead h3{margin:0 0 4px}
+.nomecel{display:flex;align-items:center;gap:8px}
+.st.af{background:color-mix(in srgb,#3b6fe0 16%,transparent);color:light-dark(#1d3a73,#9db8ff)}
+.chip.afc{background:color-mix(in srgb,#3b6fe0 16%,transparent);color:light-dark(#1d3a73,#9db8ff);cursor:pointer}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--coral);color:#fff;font-size:12px;font-weight:700;padding:0 6px;margin-left:4px}
+.fabas{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;max-width:760px;margin:18px auto 14px}
+.fabas button{min-height:54px;font:700 18px "Inter Tight",sans-serif;background:#ffffff26;color:#fff}
+.fabas button.on{background:#fff;color:var(--cor-esc)}
+.fiscal .cards{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.fcard .hoje{margin-bottom:8px}.fcard .horas{margin:6px 0 0}
+.dianav,.mesnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.fiscal .dianav{color:#fff;max-width:760px;margin:0 auto 12px;font-size:18px}
+.dianav button{width:52px;padding:0;font-size:26px}.dianav button:disabled{opacity:.35}
+.fiscal .txt{color:inherit}.voltarhoje{display:block;margin:-4px auto 12px;color:#fff!important}
+.pessoas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pessoa{display:grid;justify-items:center;gap:6px;padding:18px 10px;min-height:0;color:var(--ink)}
+.pessoa small{color:var(--sub)}
+.titbranco{color:#fff;text-align:center;margin:6px 0 14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.seg label{margin:0;cursor:pointer}.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:grid;place-items:center;min-height:56px;border-radius:14px;border:2px solid var(--linha);font-weight:700;font-size:17px}
+.seg input:checked+span{border-color:var(--cor);background:var(--suave);color:var(--cor)}
+.seg input:focus-visible+span{outline:3px solid var(--cor);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.chips .chip{min-height:38px;padding:0 12px;font-size:15px}
+.resumo-aj{font-weight:600;color:var(--cor);min-height:22px;margin:12px 0 0}
+.ajl{display:block;margin:3px 0;font-size:14px}.ajl small{color:var(--sub)}
+.bt{display:inline-block;margin-right:8px;white-space:nowrap}.bt small{color:var(--sub);font-size:12px}
+.fotoedit{display:flex;align-items:center;gap:14px;margin-top:6px}
+.saudacao{display:grid;justify-items:center;gap:8px;margin-bottom:6px}
+.afl{list-style:none;padding:0;margin:8px 0 0}.afl li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--linha);flex-wrap:wrap}
+</style>
+<style>
+/* relatório para imprimir */
+#rel{position:fixed;inset:0;z-index:30;overflow:auto;background:#d9d6d3;padding:16px;color:#141216;font:13px/1.45 Inter,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rel-acoes{position:sticky;top:0;z-index:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:0 auto 14px;max-width:210mm;background:#fff;padding:10px;border-radius:14px;box-shadow:0 6px 18px #0002}
+.rel-acoes .dica{color:#555}
+.pag{background:#fff;width:210mm;max-width:100%;margin:0 auto 18px;padding:14mm 13mm;box-shadow:0 10px 30px #0003;border-radius:6px}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--rc);color:#fff;margin:-14mm -13mm 16px;padding:14px 13mm;border-radius:6px 6px 0 0}
+.rl{display:flex;align-items:center;gap:12px}.rl img{width:46px;height:46px;border-radius:50%;background:#fff;padding:3px;object-fit:contain}
+.rl b{display:block;font:700 18px "Inter Tight",sans-serif}.rl small{opacity:.85}
+.rm{font:700 17px "Inter Tight",sans-serif;text-align:right}
+.rp{display:flex;align-items:center;gap:14px;margin-bottom:12px}.rp h2{margin:0 0 2px;font-size:22px;color:#141216}.rp p{margin:0;color:#555}
+.rp .av{width:64px;height:64px;font-size:22px;background:#f1ecee;color:var(--rc)}
+.rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.rk div{border:1px solid #e3dfe2;border-radius:10px;padding:8px 10px}.rk small{display:block;color:#666;font-size:11px}
+.rk strong{font:700 19px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.rk .bk{background:var(--rc);color:#fff;border-color:var(--rc)}.rk .bk small{color:#fff;opacity:.85}
+.rt{width:100%;border-collapse:collapse;font-size:10.5px;margin-bottom:14px;box-shadow:none;border-radius:0;background:#fff}
+.rt th{background:#f4f1f2;color:#444;font-size:9.5px;text-align:left;padding:4px 5px;border-bottom:1px solid #ddd;white-space:nowrap}
+.rt td{padding:2px 5px;line-height:1.3;border-bottom:1px solid #eee;vertical-align:top;color:#141216;white-space:nowrap;font-variant-numeric:tabular-nums}.rt td:last-child{white-space:normal}
+.rt tr.fds td{background:#faf9f9;color:#888}.rt .pos{color:#11804e}.rt .neg{color:#c0392b}
+.rt tr{break-inside:avoid}
+.rs h3{font-size:14px;margin:14px 0 6px;color:var(--rc);break-after:avoid}
+.pag-anx{display:flex;flex-direction:column;min-height:268mm}
+.anx-info{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;color:#444}.anx-info b{color:#141216;font-size:15px}
+.anx-img{flex:1;display:grid;place-items:center;border:1px solid #e3dfe2;border-radius:8px;padding:6px;min-height:0}
+.anx-img img{max-width:100%;max-height:228mm;object-fit:contain}
+@media print{.pag-anx{min-height:0;height:275mm}}
+.ranx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ranx figure{margin:0;border:1px solid #e3dfe2;border-radius:10px;padding:6px;break-inside:avoid}.ranx img{width:100%;max-height:120mm;object-fit:contain}
+.ranx figcaption{font-size:11px;color:#555;margin-top:4px}
+.ass{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px}.ass div{border-top:1px solid #333;padding-top:4px;text-align:center;color:#444;font-size:11px}
+.rf{margin-top:14px;color:#888;font-size:10.5px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.pag{padding:16px}.rh{margin:-16px -16px 14px;padding:12px 16px}.rk{grid-template-columns:1fr 1fr}.rt{font-size:10px}}
+@media print{
+  html,body.imprimindo{background:#fff!important}
+  body.imprimindo>*:not(#rel){display:none!important}
+  #rel{position:static!important;overflow:visible!important;background:#fff!important;padding:0!important}
+  .rel-acoes{display:none!important}
+  .pag{box-shadow:none!important;margin:0!important;width:auto!important;max-width:none!important;border-radius:0!important;break-after:page;padding:0 0 0!important}
+  .rh{margin:0 0 10px!important;border-radius:6px!important;padding:10px 14px!important}
+  .rp{margin-bottom:8px}.rk{margin-bottom:8px}.rk div{padding:6px 9px}
+  .rt-mes{font-size:10px}.rt-mes td{padding:1.6px 5px}
+  .pag:last-child{break-after:auto}
+  @page{size:A4;margin:10mm}
+}
+</style>
+<style>
+.chip.ferc{background:color-mix(in srgb,#d98a00 18%,transparent);color:light-dark(#6b4500,#f2c14e)}
+.alerta{border-left:5px solid var(--coral)}.alerta h3{margin-bottom:6px}
+.alerta li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--linha);flex-wrap:wrap}
+.alerta ul{list-style:none;margin:0;padding:0}
+.pedcard{display:grid;gap:6px}.pedcard .acoes{margin-top:6px;justify-content:flex-start}
+.st.pend{background:color-mix(in srgb,var(--amar) 18%,transparent);color:var(--amar)}
+.st.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.st.rec{background:color-mix(in srgb,var(--coral) 15%,transparent);color:var(--coral)}
+.feranos{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}#fnovo{flex:none;white-space:nowrap}.feranos button{width:48px;padding:0;font-size:22px}
+.ferlist select{width:auto;min-width:190px}
+.aviso-func{background:color-mix(in srgb,var(--coral) 12%,transparent);color:var(--coral);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-weight:600}
+.meusped{list-style:none;padding:0;margin:10px 0;text-align:left}.meusped li{padding:8px 0;border-bottom:1px solid var(--linha);font-size:14px}
+</style>
 <div id="app"><p class="wrap carregando">Carregando…</p></div>
 
 <style>
 /* tela de ponto */
-.telaponto{background:radial-gradient(120% 70% at 50% 0,#ffffff26,transparent 60%),var(--hero);min-height:calc(100vh - 64px);padding-bottom:40px}
+.telaponto{display:flow-root;background:radial-gradient(120% 70% at 50% 0,#ffffff26,transparent 60%),var(--hero);min-height:calc(100vh - 64px);padding-bottom:40px}
 .relogio{color:#fff;text-align:center;padding:26px 0 24px}
 .logogrande img{height:72px;max-width:220px;object-fit:contain;margin-bottom:14px}
 .logogrande img.fundo{background:#fff;border-radius:16px;padding:8px 12px}
@@ -203,10 +296,11 @@ const sb = configurado && window.supabase ? supabase.createClient(SUPABASE_URL, 
 let VIS = (() => { try { return JSON.parse(LS.get('ponto_visual')) || {} } catch { return {} } })();
 const corOk = c => /^#[0-9a-f]{6}$/i.test(c || '');
 const sobreDe = hex => { const n = parseInt(hex.slice(1), 16), L = (0.2126 * (n >> 16 & 255) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255; return L > 0.62 ? '#141216' : '#fff'; };
+const corPessoal = () => { const c = LS.get('ponto_cor_pessoal'); return corOk(c) ? c : null; };
 function aplicaVisual(v, salvar = true){
   if (v) VIS = {...VIS, ...v};
-  const st = document.documentElement.style;
-  if (corOk(VIS.cor)) { st.setProperty('--cor', VIS.cor); st.setProperty('--sobre', sobreDe(VIS.cor)); $('meta[name=theme-color]').content = VIS.cor; }
+  const st = document.documentElement.style, cor = corPessoal() || VIS.cor;
+  if (corOk(cor)) { st.setProperty('--cor', cor); st.setProperty('--sobre', sobreDe(cor)); $('meta[name=theme-color]').content = cor; }
   if (salvar) LS.set('ponto_visual', JSON.stringify(VIS));
   document.querySelectorAll('[data-marca]').forEach(desenhaMarca);
 }
@@ -233,11 +327,23 @@ function aplicaTema(t){
 }
 function topo(sub, dir){
   return `<header class="topo"><div class="wrap"><div class="marca" data-marca data-sub="${esc(sub || '')}"></div>
-    <div class="dir">${dir || ''}<button type="button" class="tema"></button></div></div></header>`;
+    <div class="dir">${dir || ''}<button type="button" class="corbtn" title="Minha cor" aria-label="Escolher a cor do app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></svg></button><button type="button" class="tema"></button></div></div></header>`;
 }
 function montaTopo(){
   aplicaVisual(null, false); aplicaTema(temaAtual());
   document.querySelectorAll('.tema').forEach(b => b.onclick = () => aplicaTema(TEMAS[(TEMAS.indexOf(temaAtual()) + 1) % 3]));
+  document.querySelectorAll('.corbtn').forEach(b => b.onclick = escolherCor);
+}
+function escolherCor(){
+  const atual = corPessoal(), emp = corOk(VIS.cor) ? VIS.cor : '#7a1f3d';
+  const fm = modal('Cor do app', `<p class="dica">Escolha a cor que você prefere. Vale só para este aparelho.</p><div class="cores">
+    <label><input type="radio" name="cp" value="" ${!atual ? 'checked' : ''}><span style="background:${emp}"></span>Da empresa</label>
+    ${CORES.map(([n, c]) => `<label><input type="radio" name="cp" value="${c}" ${atual === c ? 'checked' : ''}><span style="background:${c}"></span>${n}</label>`).join('')}
+    <label><input type="color" id="cpx" value="${atual || emp}" aria-label="Outra cor">Outra</label></div>`,
+    async fm => { LS.set('ponto_cor_pessoal', fm._cor || null); aplicaVisual(null, false); }, {ok: 'Usar esta cor'});
+  fm._cor = atual;
+  fm.querySelectorAll('[name=cp]').forEach(r => r.onchange = () => { fm._cor = r.value || null; });
+  fm.querySelector('#cpx').oninput = e => { fm._cor = e.target.value; fm.querySelectorAll('[name=cp]').forEach(r => r.checked = false); };
 }
 const carregaVisual = () => sb.rpc('visual_empresa').then(({data}) => { if (data && !data.erro) aplicaVisual(data); }, () => {});
 
@@ -249,7 +355,7 @@ function rota(){
   document.querySelectorAll('.modal').forEach(m => m.remove());
   if (!configurado) return telaSetup();
   if (!sb) { app.innerHTML = '<p class="wrap carregando">Sem internet para carregar o sistema. Verifique a conexão e recarregue.</p>'; return; }
-  location.hash === '#gestor' ? gestor() : ponto();
+  ['#gestor', '#painel'].includes(location.hash) ? gestor() : location.hash === '#fiscal' ? fiscal() : ponto();
 }
 addEventListener('hashchange', rota);
 
@@ -284,10 +390,10 @@ function modal(titulo, corpo, onOk, {ok = 'Salvar', classe = 'pri'} = {}){
 // =====================================================================
 //  TELA DE BATER PONTO (funcionário)
 // =====================================================================
-let pinDig = '', estado = null;
+let pinDig = '', estado = null, pinOk = null;
 
 function ponto(){
-  app.innerHTML = `${topo('', '<a href="#gestor" class="link">Gestor</a>')}
+  app.innerHTML = `${topo('')}
   <main class="telaponto"><div class="wrap"><section class="relogio"><div class="logogrande" data-marca="logo"></div><div id="hora">--:--</div><div id="data"></div></section>
   <section id="cx" class="card"></section></div></main>`;
   const tick = () => {
@@ -302,11 +408,12 @@ function ponto(){
   salvo ? identificar(salvo, true) : teclado();
 }
 
-function teclado(msg){
+function teclado(msg, opt = {}){
   estado = null; pinDig = '';
-  $('#cx').innerHTML = `<h2>Digite seu PIN</h2><div class="pin" id="pin"></div>
+  pinOk = opt.ok || ((pin, lembrar) => identificar(pin, false, lembrar));
+  $('#cx').innerHTML = `<h2>${esc(opt.titulo || 'Digite seu PIN')}</h2><div class="pin" id="pin"></div>
   <div class="tec">${[1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k => `<button type="button" data-k="${k}" class="${k === 'OK' ? 'ok' : ''}" aria-label="${k === '⌫' ? 'Apagar' : k}">${k}</button>`).join('')}</div>
-  <label class="chk"><input type="checkbox" id="lembrar"> Lembrar neste aparelho (só em celular pessoal)</label>
+  ${opt.lembrar === false ? '' : '<label class="chk"><input type="checkbox" id="lembrar"> Lembrar neste aparelho (só em celular pessoal)</label>'}
   <p class="msg erro" id="msg">${esc(msg || '')}</p>`;
   desenhaPin();
   $('#cx').querySelectorAll('[data-k]').forEach(b => b.onclick = () => tecla(b.dataset.k));
@@ -317,7 +424,7 @@ function desenhaPin(){
 function tecla(k){
   if (!$('#pin')) return;
   if (k === '⌫') pinDig = pinDig.slice(0, -1);
-  else if (k === 'OK') { if (pinDig.length >= 4) identificar(pinDig, false, $('#lembrar').checked); else $('#msg').textContent = 'O PIN tem de 4 a 6 números'; return; }
+  else if (k === 'OK') { if (pinDig.length >= 4) pinOk(pinDig, !!$('#lembrar')?.checked); else $('#msg').textContent = 'O PIN tem de 4 a 6 números'; return; }
   else if (pinDig.length < 6) pinDig += k;
   desenhaPin();
 }
@@ -347,18 +454,23 @@ async function identificar(pin, salvo, lembrar){
 function telaFunc(){
   const s = estado, prim = esc(s.nome.split(' ')[0]);
   const auto = s.salvo && LS.get('ponto_auto') === '1';
-  $('#cx').innerHTML = `<h2>Olá, ${prim}</h2>
+  $('#cx').innerHTML = `<div class="saudacao">${avatar(s, 'g')}<h2 style="margin:0">Olá, ${prim}</h2></div>
   ${s.hoje.length ? `<ul class="hoje">${s.hoje.map(b => `<li><span>${NOMES[b.tipo] || 'Registro'}</span><b>${hora(b.momento)}</b></li>`).join('')}</ul>`
                   : '<p class="vazio">Nenhum registro hoje.</p>'}
   <button class="grande" id="bater">Registrar ${NOMES[s.proxima].toLowerCase()}</button>
   <button class="sec largo" id="vbanco">Ver meu banco de horas</button>
+  ${s.esquecida ? `<p class="aviso-func">Ficou faltando uma batida em ${dataBR(s.esquecida).slice(0, 5)}. Toque em "Pedir ajuste" para avisar.</p>` : ''}
+  <button class="sec largo" id="pped">Pedir ajuste${s.pedidos_abertos ? ` · ${s.pedidos_abertos} aguardando` : ''}</button>
+  ${s.papel === 'gestor' ? '<button class="sec largo" id="painel">Abrir painel</button>' : ''}
   <p class="msg" id="msg">${s.exige_local ? 'Sua localização será conferida.' : ''}</p>
   <div class="rodape">${s.salvo
     ? `<label class="chk"><input type="checkbox" id="auto" ${auto ? 'checked' : ''}> Bater automaticamente ao abrir o app</label>
        <button class="txt" id="esq">Não sou ${prim} · esquecer este aparelho</button>`
     : `<button class="txt" id="volt">Voltar</button>`}</div>`;
   $('#bater').onclick = registrar;
+  if ($('#painel')) $('#painel').onclick = () => { limparTimers(); location.hash = '#painel'; };
   $('#vbanco').onclick = () => { limparTimers(); const b = $('#bater'); if (b) b.onclick = null; meuBanco(); };
+  $('#pped').onclick = () => { limparTimers(); const b = $('#bater'); if (b) { b.onclick = registrar; b.textContent = `Registrar ${NOMES[s.proxima].toLowerCase()}`; } pedidoFunc(s); };
   if (s.salvo) {
     $('#auto').onchange = e => LS.set('ponto_auto', e.target.checked ? '1' : null);
     $('#esq').onclick = () => { LS.set('ponto_pin', null); LS.set('ponto_auto', null); teclado(); };
@@ -378,6 +490,29 @@ function contagem(){
   btn.onclick = () => { clearInterval(t); btn.textContent = `Registrar ${NOMES[estado.proxima].toLowerCase()}`; btn.onclick = registrar; };
 }
 
+// ---------- PEDIDO DE AJUSTE (funcionário) ----------
+const TIPOS_PED = {esqueci: 'Esqueci de bater o ponto', autorizado: 'Saí ou cheguei com autorização', extra: 'Fiz hora extra', outro: 'Outro motivo'};
+const ST_PED = {pendente: ['pend', 'Aguardando'], aprovado: ['ok', 'Aprovado'], recusado: ['rec', 'Recusado']};
+function pedidoFunc(s){
+  const h = hojeStr();
+  const fm = modal('Pedir ajuste', `<p class="dica">Seu pedido vai para o gestor ou o fiscal aprovar.</p>
+    <label>O que aconteceu?</label>
+    <div class="seg" style="grid-template-columns:1fr 1fr">${Object.entries(TIPOS_PED).map(([k, t], i) => `<label><input type="radio" name="tp" value="${k}" ${i === 0 ? 'checked' : ''}><span style="font-size:15px;padding:0 6px;text-align:center">${t}</span></label>`).join('')}</div>
+    <div class="grid2"><label>Qual dia?<input type="date" name="d" required value="${s.esquecida || h}" max="${h}" min="${addDia(h, -60)}"></label>
+    <label id="lh">Que horas era?<input type="time" name="hr"></label></div>
+    <label>Explique rapidinho<input name="ds" required maxlength="300" placeholder="Ex.: esqueci de bater a saída, saí às 17h"></label>`,
+    async fm => {
+      const tp = fm.querySelector('[name=tp]:checked').value;
+      const {data, error} = await sb.rpc('pedir_ajuste', {p_pin: s.pin, p_data: fm.d.value, p_hora: fm.hr.value || null, p_tipo: tp, p_desc: fm.ds.value.trim()});
+      if (error) throw new Error('Sem conexão. Tente de novo.');
+      if (data.erro) throw new Error(data.erro);
+      s.esquecida = null; s.pedidos_abertos = (s.pedidos_abertos || 0) + 1;
+      telaFunc(); const m = $('#msg'); if (m) { m.className = 'msg'; m.textContent = 'Pedido enviado. Você vê a resposta em "Ver meu banco de horas".'; }
+    }, {ok: 'Enviar pedido'});
+  const upd = () => { fm.querySelector('#lh').hidden = fm.querySelector('[name=tp]:checked').value !== 'esqueci'; };
+  fm.querySelectorAll('[name=tp]').forEach(r => r.onchange = upd); upd();
+}
+
 // ---------- MEU BANCO DE HORAS (funcionário) ----------
 async function meuBanco(mes){
   const s = estado; if (!s) return teclado();
@@ -387,62 +522,56 @@ async function meuBanco(mes){
     const {data, error} = await sb.rpc('meu_banco', {p_pin: s.pin});
     if (!$('#cx') || estado !== s) return;
     if (error || data?.erro) {
-      $('#cx').innerHTML = `<h2>Não deu para abrir</h2><p class="vazio">${esc(error ? (/meu_banco/.test(error.message) ? 'O gestor precisa atualizar o banco de dados (função meu_banco).' : 'Sem conexão. Tente de novo.') : data.erro)}</p><button class="sec largo" id="vv">Voltar</button>`;
+      $('#cx').innerHTML = `<h2>Não deu para abrir</h2><p class="vazio">${esc(error ? 'Sem conexão. Tente de novo.' : data.erro)}</p><button class="sec largo" id="vv">Voltar</button>`;
       $('#vv').onclick = telaFunc; return;
     }
     s.dados = data;
   }
-  const f = s.dados.func, hoje = hojeStr();
-  const porDia = {}, ajDia = {};
-  s.dados.batidas.forEach(b => (porDia[diaDe(b.momento)] ||= []).push(b));
-  s.dados.ajustes.forEach(a => (ajDia[a.data] ||= []).push(a));
-  let banco = f.saldo_inicial_min || 0;
-  const prim = [f.inicio, ...Object.keys(porDia), ...Object.keys(ajDia)].sort()[0];
-  for (let d = prim; d <= hoje; d = addDia(d, 1)) banco += calcDia(f, d, porDia[d] || [], ajDia[d] || [], hoje).saldo;
-  const [ano, m] = mes.split('-').map(Number), ult = new Date(Date.UTC(ano, m, 0)).getUTCDate();
-  let tTrab = 0, tSaldo = 0; const dias = [];
-  for (let i = 1; i <= ult; i++) {
-    const ds = `${mes}-${String(i).padStart(2, '0')}`, b = porDia[ds] || [], a = ajDia[ds] || [];
-    const r = calcDia(f, ds, b, a, hoje);
-    if (r.futuro || r.antes) continue;
-    tTrab += r.trab; tSaldo += r.saldo;
-    if (b.length || r.prev || a.length) dias.push({ds, b, a, r});
-  }
-  const nomeMes = new Date(Date.UTC(ano, m - 1, 15)).toLocaleDateString('pt-BR', {month: 'long', year: 'numeric', timeZone: 'UTC'}).replace(/^./, c => c.toUpperCase());
-  const mesAnt = new Date(Date.UTC(ano, m - 2, 15)).toISOString().slice(0, 7), mesProx = new Date(Date.UTC(ano, m, 15)).toISOString().slice(0, 7);
-  $('#cx').innerHTML = `<h2>Meu banco de horas</h2>
-    <div class="bancobig"><small>Banco de horas hoje</small><strong>${fmtSaldo(banco)}</strong><small>${banco > 0 ? 'horas a seu favor' : banco < 0 ? 'horas a compensar' : 'tudo em dia'}</small></div>
-    <div class="mesnav"><button class="sec" id="ma" aria-label="Mês anterior" ${mesAnt < f.inicio.slice(0, 7) ? 'disabled' : ''}>‹</button><b>${nomeMes}</b><button class="sec" id="mp" aria-label="Próximo mês" ${mesProx > hoje.slice(0, 7) ? 'disabled' : ''}>›</button></div>
-    <div class="mini"><div><small>Trabalhado no mês</small><b>${fmtHM(tTrab)}</b></div><div><small>Saldo do mês</small><b class="${clsSaldo(tSaldo)}">${fmtSaldo(tSaldo)}</b></div></div>
-    ${dias.length ? `<ul class="lista-dias">${dias.reverse().map(({ds, b, a, r}) => `<li><span class="d">${DIAS[dow(ds)]} ${ds.slice(8)}/${ds.slice(5, 7)}</span>
-      <span class="h">${b.length ? b.map(x => hora(x.momento) + (x.origem === 'manual' ? '*' : '')).join(' · ') : (r.prev && !a.length && ds < hoje ? '<span class="aviso">Falta</span>' : '')}${a.map(x => `<br><span class="dica">${esc(x.motivo)} ${fmtSaldo(x.minutos)}</span>`).join('')}${r.aberto && ds < hoje ? '<br><span class="aviso">Batida faltando</span>' : ''}</span>
-      <span class="s ${clsSaldo(r.saldo)}">${r.conta && (r.saldo || b.length || r.prev) ? fmtSaldo(r.saldo) : (ds === hoje ? 'hoje' : '')}</span></li>`).join('')}</ul>`
-      : '<p class="vazio">Nenhum registro neste mês.</p>'}
+  montaFeriados(s.dados.feriados);
+  const f = s.dados.func, R = resumo(f, s.dados.batidas, s.dados.ajustes, s.dados.afast || [], mes), ped = s.dados.pedidos || [];
+  $('#cx').innerHTML = `<h2>Meu banco de horas</h2>${htmlBanco(f, R, mes)}
+    ${ped.length ? `<h3 style="text-align:left;margin-top:16px">Meus pedidos</h3><ul class="meusped">${ped.map(p => `<li><span class="st ${ST_PED[p.status]?.[0] || 'pend'}">${ST_PED[p.status]?.[1] || p.status}</span> ${dataBR(p.data).slice(0, 5)}${p.hora ? ' · ' + p.hora.slice(0, 5) : ''} · ${esc(TIPOS_PED[p.tipo] || p.tipo)}<br><small class="dica">${esc(p.descricao || '')}${p.resposta ? ' — Resposta: ' + esc(p.resposta) : ''}</small></li>`).join('')}</ul>` : ''}
     <p class="dica">* ajustado pelo gestor. Diferenças de até ${f.tolerancia_min} min por dia não contam. Viu algo errado? Fale com o gestor.</p>
     <button class="grande" id="vv">Voltar</button>`;
   $('#vv').onclick = () => { s.dados = null; telaFunc(); };
-  $('#ma').onclick = () => meuBanco(mesAnt);
-  $('#mp').onclick = () => meuBanco(mesProx);
+  ligaMes(mes, m => meuBanco(m));
   if (!s.salvo) timers.push(setTimeout(() => { if (estado === s && $('.bancobig')) teclado(); }, 60000));
 }
 
+// Pega a localização: tenta GPS preciso e, se falhar, tenta a localização aproximada (Wi-Fi/rede).
+let erroLocal = '';
+const MSG_LOCAL = {
+  1: 'Permissão de localização negada. Toque no cadeado ao lado do endereço › Permissões › Localização › Permitir, e recarregue.',
+  2: 'O aparelho não encontrou a localização. Ative a Localização (GPS) do celular e tente de novo.',
+  3: 'Demorou demais para achar a localização. Vá para perto de uma janela ou ative o Wi-Fi e tente de novo.',
+  0: 'Este navegador não permite localização. Use o Chrome ou o Safari.'
+};
 function pegaLocal(){
-  return new Promise(ok => {
-    if (!navigator.geolocation) return ok(null);
-    navigator.geolocation.getCurrentPosition(p => ok(p.coords), () => ok(null), {enableHighAccuracy: true, timeout: 12000, maximumAge: 30000});
+  erroLocal = '';
+  if (!navigator.geolocation || !window.isSecureContext) { erroLocal = MSG_LOCAL[0]; return Promise.resolve(null); }
+  const tenta = op => new Promise(ok => navigator.geolocation.getCurrentPosition(p => ok({c: p.coords}), e => ok({e}), op));
+  return tenta({enableHighAccuracy: true, timeout: 10000, maximumAge: 60000}).then(r => {
+    if (r.c) return r.c;
+    if (r.e && r.e.code === 1) { erroLocal = MSG_LOCAL[1]; return null; }
+    return tenta({enableHighAccuracy: false, timeout: 15000, maximumAge: 300000}).then(r2 => {
+      if (r2.c) return r2.c;
+      erroLocal = MSG_LOCAL[r2.e?.code] || MSG_LOCAL[2]; return null;
+    });
   });
 }
 
 async function registrar(){
   const s = estado, btn = $('#bater'), msg = $('#msg');
   btn.disabled = true; btn.onclick = null;
-  let lat = null, lng = null;
+  let lat = null, lng = null, prec = null;
   if (s.exige_local) {
     btn.textContent = 'Pegando localização…';
-    const c = await pegaLocal(); if (c) { lat = c.latitude; lng = c.longitude; }
+    const c = await pegaLocal();
+    if (c) { lat = c.latitude; lng = c.longitude; prec = c.accuracy; }
+    else { btn.disabled = false; btn.textContent = 'Tentar de novo'; btn.onclick = registrar; msg.className = 'msg erro'; msg.textContent = erroLocal; return; }
   }
   btn.textContent = 'Registrando…';
-  const {data, error} = await sb.rpc('bater_ponto', {p_pin: s.pin, p_lat: lat, p_lng: lng, p_aparelho: navigator.userAgent});
+  const {data, error} = await sb.rpc('bater_ponto', {p_pin: s.pin, p_lat: lat, p_lng: lng, p_aparelho: navigator.userAgent, p_precisao: prec});
   if (!$('#cx') || estado !== s) return;
   if (error || data.erro) {
     btn.disabled = false; btn.textContent = 'Tentar de novo'; btn.onclick = registrar;
@@ -461,18 +590,18 @@ const G = {func: [], aba: 'agora', fid: null, mes: null};
 async function gestor(){
   const {data: {session}} = await sb.auth.getSession();
   if (!session) return login();
-  app.innerHTML = `${topo('Painel do gestor', `<nav class="abas">${[['agora','Agora'],['espelho','Espelho e banco'],['func','Funcionários'],['emp','Empresa e aparência']].map(([k, t]) => `<button data-a="${k}">${t}</button>`).join('')}
+  app.innerHTML = `${topo('Painel', `<nav class="abas">${[['agora','Agora'],['espelho','Espelho e banco'],['func','Funcionários'],['ped','Pedidos'],['fer','Feriados'],['alt','Alterações'],['emp','Empresa e aparência']].map(([k, t]) => `<button data-a="${k}">${t}</button>`).join('')}
   <button data-sair>Sair</button></nav>`)}<main class="wrap painel" id="cont"><p class="carregando">Carregando…</p></main>`;
   montaTopo(); carregaVisual();
   app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { G.aba = b.dataset.a; aba(); });
   app.querySelector('[data-sair]').onclick = async () => { await sb.auth.signOut(); rota(); };
-  try { await carregaFunc(); aba(); }
+  try { await carregaFunc(); await carregaFer(); aba(); checaBadge(); }
   catch (e) { $('#cont').innerHTML = `<p class="erro">Erro ao carregar: ${esc(e.message)}</p>`; }
 }
 function aba(){
   limparTimers();
   app.querySelectorAll('[data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === G.aba));
-  const fn = {agora: abaAgora, espelho: abaEspelho, func: abaFunc, emp: abaEmp}[G.aba];
+  const fn = {agora: abaAgora, espelho: abaEspelho, func: abaFunc, ped: abaPed, fer: abaFer, alt: abaAlt, emp: abaEmp}[G.aba];
   fn().catch(e => { if ($('#cont')) $('#cont').innerHTML = `<p class="erro">Erro: ${esc(e.message)}</p>`; });
 }
 async function carregaFunc(){
@@ -480,7 +609,7 @@ async function carregaFunc(){
 }
 
 function login(msg){
-  app.innerHTML = `${topo('Painel do gestor', '<a class="link" href="#">Tela de ponto</a>')}
+  app.innerHTML = `${topo('Painel', '<a class="link" href="#">Tela de ponto</a>')}
   <main class="wrap"><form class="card login" id="lf"><h2>Entrar</h2>
   <label>E-mail<input id="le" type="email" required autocomplete="username"></label>
   <label>Senha<input id="ls" type="password" required autocomplete="current-password"></label>
@@ -493,23 +622,120 @@ function login(msg){
   };
 }
 
+// ---------- feriados (nacionais, SP estado e SP capital) ----------
+function pascoa(y){
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const hh = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - hh - k) % 7, m = Math.floor((a + 11 * hh + 22 * l) / 451);
+  const mes = Math.floor((hh + l - 7 * m + 114) / 31), dia = ((hh + l - 7 * m + 114) % 31) + 1;
+  return `${y}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+}
+function feriadosDoAno(y){
+  const p = pascoa(y), L = [], fx = (md, nome, tipo = 'feriado') => L.push({data: `${y}-${md}`, nome, tipo});
+  fx('01-01', 'Confraternização Universal'); fx('01-25', 'Aniversário de São Paulo'); fx('04-21', 'Tiradentes'); fx('05-01', 'Dia do Trabalho');
+  fx('07-09', 'Revolução Constitucionalista'); fx('09-07', 'Independência do Brasil'); fx('10-12', 'Nossa Senhora Aparecida'); fx('11-02', 'Finados');
+  fx('11-15', 'Proclamação da República'); fx('11-20', 'Dia da Consciência Negra'); fx('12-25', 'Natal');
+  fx('12-24', 'Véspera de Natal', 'facultativo'); fx('12-31', 'Véspera de Ano Novo', 'facultativo');
+  L.push({data: addDia(p, -48), nome: 'Carnaval (segunda)', tipo: 'facultativo'}, {data: addDia(p, -47), nome: 'Carnaval (terça)', tipo: 'facultativo'},
+         {data: addDia(p, -46), nome: 'Quarta-feira de Cinzas', tipo: 'facultativo'}, {data: addDia(p, -2), nome: 'Sexta-feira Santa', tipo: 'feriado'},
+         {data: addDia(p, 60), nome: 'Corpus Christi', tipo: 'feriado'});
+  return L.sort((a, b) => a.data < b.data ? -1 : 1);
+}
+const DECISOES = {folga: 'Folga abonada', meio: 'Meio período', banco: 'Folga pelo banco de horas', normal: 'Dia normal de trabalho', pendente: 'A decidir'};
+const TIPOS_FER = {feriado: 'Feriado', facultativo: 'Ponto facultativo', emenda: 'Emenda', empresa: 'Folga da empresa'};
+let FER = {}, FER_DB = [];
+function montaFeriados(rows){
+  FER_DB = Array.isArray(rows) ? rows : []; FER = {};
+  const y = +hojeStr().slice(0, 4);
+  for (let a = 2024; a <= y + 1; a++) feriadosDoAno(a).forEach(x => FER[x.data] = {...x, decisao: x.tipo === 'feriado' ? 'folga' : 'pendente', auto: true});
+  FER_DB.forEach(r => FER[r.data] = {...(FER[r.data] || {}), ...r, auto: !!FER[r.data]?.auto});
+}
+montaFeriados([]);
+const ferLabel = fer => fer ? fer.nome + ({folga: '', meio: ' · meio período', banco: ' · desconta do banco', normal: ' · dia normal', pendente: ' · a decidir'}[fer.decisao] || '') : '';
+
 // ---------- cálculo de um dia ----------
-function calcDia(f, ds, bs, aj, hoje){
+const TIPOS_AF = {ferias: 'Férias', folga: 'Folga', atestado: 'Atestado', compensacao: 'Folga pelo banco'};
+const dataBR = s => String(s || '').split('-').reverse().join('/');
+const afDe = lista => ds => (lista || []).find(a => a.inicio <= ds && ds <= a.fim) || null;
+const afPorFunc = lista => (fid, ds) => (lista || []).find(a => a.funcionario_id === fid && a.inicio <= ds && ds <= a.fim) || null;
+const rotulo = (i, almoco) => almoco > 0 && i < 4 ? ['Entrada', 'Saída almoço', 'Volta almoço', 'Saída'][i] : (i % 2 ? 'Saída' : 'Entrada');
+const rotCurto = (i, almoco) => almoco > 0 && i < 4 ? ['Entrada', 'Almoço', 'Volta', 'Saída'][i] : (i % 2 ? 'Saída' : 'Entrada');
+const iniciais = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0] || '').join('').toUpperCase();
+const fotoOk = f => typeof f?.foto === 'string' && f.foto.startsWith('data:image/');
+const avatar = (f, cls = '') => fotoOk(f) ? `<img class="av ${cls}" src="${esc(f.foto)}" alt="">` : `<span class="av ini ${cls}" aria-hidden="true">${esc(iniciais(f?.nome))}</span>`;
+
+function calcDia(f, ds, bs, aj, hoje, af){
   const t = bs.map(b => +new Date(b.momento));
   let trab = 0;
   for (let i = 0; i + 1 < t.length; i += 2) trab += (t[i + 1] - t[i]) / 6e4;
   const aberto = t.length % 2 === 1;
   const futuro = ds > hoje, antes = ds < f.inicio;
-  const prev = antes ? 0 : (f.jornada?.[dow(ds)] ?? 0);
+  const abona = !!af && af.tipo !== 'compensacao';   // férias, folga e atestado: o dia não conta contra
+  const fer = abona ? null : FER[ds] || null;
+  let base = f.jornada?.[dow(ds)] ?? 0;
+  if (fer?.decisao === 'folga') base = 0; else if (fer?.decisao === 'meio') base = Math.round(base / 2);
+  const prev = antes || abona ? 0 : base;
   const ajm = aj.reduce((s, a) => s + a.minutos, 0);
   let saldo = 0, conta = false;
   if (!antes && !futuro) {
-    const fechado = ds < hoje || (t.length > 0 && !aberto && !(f.almoco_min > 0 && t.length === 2));
-    if (fechado) { let d = Math.round(trab) - prev; if (Math.abs(d) <= f.tolerancia_min) d = 0; saldo += d; conta = true; }
+    if (abona) conta = true;
+    else {
+      const fechado = ds < hoje || (t.length > 0 && !aberto && !(f.almoco_min > 0 && t.length === 2));
+      if (fechado) { let d = Math.round(trab) - prev; if (Math.abs(d) <= f.tolerancia_min) d = 0; saldo += d; conta = true; }
+    }
     if (ajm) { saldo += ajm; conta = true; }
   }
   const agora = aberto && ds === hoje ? trab + (Date.now() - t[t.length - 1]) / 6e4 : trab;
-  return {trab: Math.round(agora), prev, saldo, conta, aberto, futuro, antes, ajm};
+  return {trab: Math.round(agora), prev, saldo, conta, aberto, futuro, antes, ajm, af: af || null, fer};
+}
+
+// resumo do mês + banco acumulado (funcionário e fiscal)
+function resumo(f, bsT, ajT, afT, mes){
+  const hoje = hojeStr(), porDia = {}, ajDia = {}, af = afDe(afT);
+  bsT.slice().sort((a, b) => new Date(a.momento) - new Date(b.momento)).forEach(b => (porDia[diaDe(b.momento)] ||= []).push(b));
+  ajT.forEach(a => (ajDia[a.data] ||= []).push(a));
+  let banco = f.saldo_inicial_min || 0;
+  const prim = [f.inicio, ...Object.keys(porDia), ...Object.keys(ajDia)].sort()[0];
+  for (let d = prim; d <= hoje; d = addDia(d, 1)) banco += calcDia(f, d, porDia[d] || [], ajDia[d] || [], hoje, af(d)).saldo;
+  const [ano, m] = mes.split('-').map(Number), ult = new Date(Date.UTC(ano, m, 0)).getUTCDate();
+  let tTrab = 0, tSaldo = 0; const dias = [];
+  for (let i = 1; i <= ult; i++) {
+    const ds = `${mes}-${String(i).padStart(2, '0')}`, b = porDia[ds] || [], a = ajDia[ds] || [], x = af(ds);
+    const r = calcDia(f, ds, b, a, hoje, x);
+    if (r.futuro || r.antes) continue;
+    tTrab += r.trab; tSaldo += r.saldo;
+    if (b.length || r.prev || a.length || x) dias.push({ds, b, a, r});
+  }
+  return {banco, tTrab, tSaldo, dias, hoje};
+}
+const nomeMesDe = mes => { const [a, m] = mes.split('-').map(Number); return new Date(Date.UTC(a, m - 1, 15)).toLocaleDateString('pt-BR', {month: 'long', year: 'numeric', timeZone: 'UTC'}).replace(/^./, c => c.toUpperCase()); };
+const mesMais = (mes, n) => { const [a, m] = mes.split('-').map(Number); return new Date(Date.UTC(a, m - 1 + n, 15)).toISOString().slice(0, 7); };
+function htmlBanco(f, R, mes, opt = {}){
+  const ant = mesMais(mes, -1), prox = mesMais(mes, 1), h = R.hoje;
+  return `<div class="bancobig"><small>Banco de horas hoje</small><strong>${fmtSaldo(R.banco)}</strong><small>${R.banco > 0 ? 'horas a favor' : R.banco < 0 ? 'horas a compensar' : 'tudo em dia'}</small></div>
+    <div class="mesnav"><button class="sec" id="ma" aria-label="Mês anterior" ${ant < f.inicio.slice(0, 7) ? 'disabled' : ''}>‹</button><b>${nomeMesDe(mes)}</b><button class="sec" id="mp" aria-label="Próximo mês" ${prox > h.slice(0, 7) ? 'disabled' : ''}>›</button></div>
+    <div class="mini"><div><small>Trabalhado no mês</small><b>${fmtHM(R.tTrab)}</b></div><div><small>Saldo do mês</small><b class="${clsSaldo(R.tSaldo)}">${fmtSaldo(R.tSaldo)}</b></div></div>
+    ${R.dias.length ? `<ul class="lista-dias">${R.dias.slice().reverse().map(({ds, b, a, r}) => `<li><span class="d">${DIAS[dow(ds)]} ${ds.slice(8)}/${ds.slice(5, 7)}</span>
+      <span class="h">${b.map((x, i) => `<span class="bt"><small>${rotCurto(i, f.almoco_min)}</small> ${hora(x.momento)}${x.origem === 'manual' ? '*' : ''}</span>`).join('')}
+        ${r.af ? `<span class="chip afc">${TIPOS_AF[r.af.tipo] || 'Afastado'}</span>` : ''}
+        ${r.fer && !r.af ? `<span class="chip ferc">${esc(ferLabel(r.fer))}</span>` : ''}
+        ${!b.length && !r.af && r.prev && !a.length && ds < h && r.fer?.decisao !== 'banco' ? '<span class="aviso">Falta</span>' : ''}
+        ${r.aberto && ds < h ? '<span class="aviso">Batida faltando</span>' : ''}
+        ${a.map(x => `<span class="ajl">${esc(x.motivo)} <b class="${clsSaldo(x.minutos)}">${fmtSaldo(x.minutos)}</b>${opt.autor && x.criado_por ? ` <small>por ${esc(x.criado_por)}</small>` : ''}${opt.desfazer && x.meu ? ` <button class="txt" data-desf="${x.id}">desfazer</button>` : ''}</span>`).join('')}</span>
+      <span class="s ${clsSaldo(r.saldo)}">${r.conta && (r.saldo || b.length || r.prev) ? fmtSaldo(r.saldo) : (ds === h ? 'hoje' : '')}</span></li>`).join('')}</ul>`
+    : '<p class="vazio">Nenhum registro neste mês.</p>'}`;
+}
+function ligaMes(mes, ir){
+  const a = $('#ma'), p = $('#mp');
+  if (a) a.onclick = () => ir(mesMais(mes, -1));
+  if (p) p.onclick = () => ir(mesMais(mes, 1));
+}
+function statusDia(f, b, af, ehHoje, ds){
+  const n = b.length, ult = b[n - 1], fer = ds && FER[ds];
+  if (!n && !af && fer && ['folga', 'banco'].includes(fer.decisao)) return ['af', fer.nome];
+  if (!n) return af ? ['af', `${TIPOS_AF[af.tipo] || 'Afastado'} até ${dataBR(af.fim).slice(0, 5)}`] : ['nao', ehHoje ? 'Não chegou' : 'Sem batidas'];
+  if (n % 2) return ehHoje ? ['trab', 'Trabalhando desde ' + hora(ult.momento)] : ['nao', 'Batida faltando'];
+  if (f.almoco_min > 0 && n === 2 && ehHoje) return ['alm', 'No almoço desde ' + hora(ult.momento)];
+  return ['saiu', 'Saiu às ' + hora(ult.momento)];
 }
 
 // ---------- ABA: AGORA ----------
@@ -517,29 +743,35 @@ async function abaAgora(){
   const c = $('#cont');
   const draw = async () => {
     const h = hojeStr();
-    const bs = chk(await sb.from('batidas').select('funcionario_id,momento').gte('momento', ini(h)).lt('momento', ini(addDia(h, 1))).order('momento'));
+    const [bs, afs, ant] = await Promise.all([
+      sb.from('batidas').select('funcionario_id,momento').gte('momento', ini(h)).lt('momento', ini(addDia(h, 1))).order('momento').then(chk),
+      sb.from('afastamentos').select('funcionario_id,tipo,inicio,fim').lte('inicio', h).gte('fim', h).then(chk),
+      sb.from('batidas').select('funcionario_id,momento').gte('momento', ini(addDia(h, -7))).lt('momento', ini(h)).order('momento').then(chk)]);
     if (!$('#cont') || G.aba !== 'agora') return;
-    const ativos = G.func.filter(f => f.ativo);
+    const ativos = G.func.filter(f => f.ativo), af = afPorFunc(afs);
     if (!ativos.length) { c.innerHTML = `<div class="card"><h2>Nenhum funcionário ainda</h2><p>Cadastre na aba <b>Funcionários</b>.</p></div>`; return; }
-    const cont = {trab: 0, alm: 0, saiu: 0, nao: 0};
+    const cont = {trab: 0, alm: 0, saiu: 0, nao: 0, af: 0};
     const cards = ativos.map(f => {
-      const b = bs.filter(x => x.funcionario_id === f.id);
-      const n = b.length, ult = b[n - 1];
-      let st;
-      if (!n) st = ['nao', 'Não chegou'];
-      else if (n % 2) st = ['trab', 'Trabalhando desde ' + hora(ult.momento)];
-      else if (f.almoco_min > 0 && n === 2) st = ['alm', 'No almoço desde ' + hora(ult.momento)];
-      else st = ['saiu', 'Saiu às ' + hora(ult.momento)];
+      const b = bs.filter(x => x.funcionario_id === f.id), x = af(f.id, h);
+      const st = statusDia(f, b, x, true, h);
       cont[st[0]]++;
-      const d = calcDia(f, h, b, [], h);
-      return `<div class="card fc" data-f="${f.id}"><h3>${esc(f.nome)}</h3><span class="st ${st[0]}">${st[1]}</span>
-        <div class="horas">${b.length ? b.map(x => hora(x.momento)).join(' · ') : 'Sem registros'}</div>
+      const d = calcDia(f, h, b, [], h, x);
+      return `<div class="card fc" data-f="${f.id}"><div class="fhead">${avatar(f)}<div><h3>${esc(f.nome)}</h3><span class="st ${st[0]}">${st[1]}</span></div></div>
+        <div class="horas">${b.length ? b.map((y, i) => `<span class="bt"><small>${rotCurto(i, f.almoco_min)}</small> ${hora(y.momento)}</span>`).join('') : 'Sem registros'}</div>
         <div class="horas">Trabalhado hoje: <b>${fmtHM(d.trab)}</b> de ${fmtHM(d.prev)}</div></div>`;
     }).join('');
-    c.innerHTML = `<h2>Hoje, ${new Date().toLocaleDateString('pt-BR', {timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long'})}</h2>
-      <p class="resumo"><span><b>${cont.trab}</b> trabalhando</span><span><b>${cont.alm}</b> no almoço</span><span><b>${cont.saiu}</b> já saíram</span><span><b>${cont.nao}</b> não chegaram</span></p>
+    const cnt = {};
+    ant.forEach(x => { const k = x.funcionario_id + '|' + diaDe(x.momento); cnt[k] = (cnt[k] || 0) + 1; });
+    const esq = Object.entries(cnt).filter(([, n]) => n % 2).map(([k, n]) => { const [fid, ds] = k.split('|'); return {f: G.func.find(y => y.id === fid), ds, n}; }).filter(x => x.f?.ativo).sort((a, b) => a.ds < b.ds ? 1 : -1);
+    const ferHoje = FER[h];
+    c.innerHTML = `${esq.length ? `<div class="card alerta" style="margin-bottom:16px"><h3>Batidas esquecidas nos últimos 7 dias</h3><p class="dica" style="margin:0 0 6px">Dias que ficaram com número ímpar de batidas (faltou registrar uma). Lance a batida que faltou ou peça para a pessoa usar "Pedir ajuste".</p><ul>
+      ${esq.map(x => `<li><span class="nomecel">${avatar(x.f, 'p')}<b>${esc(x.f.nome)}</b> · ${DIAS[dow(x.ds)]} ${dataBR(x.ds)} · ${x.n} batida${x.n > 1 ? 's' : ''}</span><button class="sec" data-esq="${x.f.id}|${x.ds}">Lançar batida</button></li>`).join('')}</ul></div>` : ''}
+      ${ferHoje ? `<p class="dica"><span class="chip ferc">${esc(TIPOS_FER[ferHoje.tipo] || 'Feriado')}: ${esc(ferLabel(ferHoje))}</span></p>` : ''}
+      <h2>Hoje, ${new Date().toLocaleDateString('pt-BR', {timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long'})}</h2>
+      <p class="resumo"><span><b>${cont.trab}</b> trabalhando</span><span><b>${cont.alm}</b> no almoço</span><span><b>${cont.saiu}</b> já saíram</span><span><b>${cont.nao}</b> não chegaram</span>${cont.af ? `<span><b>${cont.af}</b> afastados</span>` : ''}</p>
       <div class="cards">${cards}</div><p class="dica">Atualiza sozinho a cada 30 segundos. Toque num funcionário para ver o espelho do mês.</p>`;
     c.querySelectorAll('[data-f]').forEach(el => el.onclick = () => { G.fid = el.dataset.f; G.aba = 'espelho'; aba(); });
+    c.querySelectorAll('[data-esq]').forEach(el => el.onclick = () => { const [fid, ds] = el.dataset.esq.split('|'); novaBatida(G.func.find(y => y.id === fid), ds, () => aba()); });
   };
   await draw();
   timers.push(setInterval(() => draw().catch(() => {}), 30000));
@@ -562,29 +794,30 @@ async function abaEspelho(){
   if (!G.func.some(f => f.id === G.fid)) G.fid = (G.func.find(f => f.ativo) || G.func[0]).id;
   G.mes ||= hojeStr().slice(0, 7);
   const f = G.func.find(x => x.id === G.fid);
-  c.innerHTML = `<div class="barra"><select id="ef" aria-label="Funcionário">${G.func.map(x => `<option value="${x.id}" ${x.id === G.fid ? 'selected' : ''}>${esc(x.nome)}${x.ativo ? '' : ' (inativo)'}</option>`).join('')}</select>
+  c.innerHTML = `<div class="barra">${avatar(f)}<select id="ef" aria-label="Funcionário">${G.func.map(x => `<option value="${x.id}" ${x.id === G.fid ? 'selected' : ''}>${esc(x.nome)}${x.ativo ? '' : ' (inativo)'}</option>`).join('')}</select>
     <input type="month" id="em" value="${G.mes}" aria-label="Mês">
-    <button class="sec" id="nb">+ Batida manual</button><button class="sec" id="na">+ Ajuste</button><button class="sec" id="csv">Exportar CSV</button></div>
+    <button class="sec" id="nb">+ Batida manual</button><button class="sec" id="na">+ Ajuste</button><button class="sec" id="naf">+ Férias, folga ou atestado</button><button class="sec" id="csv">Exportar CSV</button><button class="pri" id="rel1">Relatório PDF</button></div>
     <div id="res"><p class="carregando">Calculando…</p></div>`;
   $('#ef').onchange = e => { G.fid = e.target.value; abaEspelho(); };
   $('#em').onchange = e => { if (e.target.value) { G.mes = e.target.value; abaEspelho(); } };
   $('#nb').onclick = () => novaBatida(f);
   $('#na').onclick = () => novoAjuste(f);
+  $('#naf').onclick = () => novoAfastamento(f);
+  $('#rel1').onclick = () => modalRelatorio(G.func.filter(x => x.ativo || x.id === f.id), f.id, G.mes, carregaGestor, 'Administração', null);
 
-  const [bsT, ajT] = await Promise.all([todos('batidas', 'id,momento,origem,motivo,distancia_m', f.id), todos('ajustes', 'id,data,minutos,motivo', f.id)]);
+  const [bsT, ajT, afT] = await Promise.all([todos('batidas', 'id,momento,origem,motivo,distancia_m', f.id), todos('ajustes', 'id,data,minutos,motivo,criado_por', f.id), todos('afastamentos', '*', f.id)]);
   if (!$('#res') || G.fid !== f.id) return;
   bsT.sort((a, b) => new Date(a.momento) - new Date(b.momento));
-  const porDia = {}, ajDia = {};
+  afT.sort((a, b) => a.inicio < b.inicio ? 1 : -1);
+  const porDia = {}, ajDia = {}, af = afDe(afT);
   bsT.forEach(b => (porDia[diaDe(b.momento)] ||= []).push(b));
   ajT.forEach(a => (ajDia[a.data] ||= []).push(a));
   const hoje = hojeStr();
 
-  // banco acumulado até hoje
   let banco = f.saldo_inicial_min || 0;
   const primeiros = [f.inicio, ...Object.keys(porDia), ...Object.keys(ajDia)].sort()[0];
-  for (let d = primeiros; d <= hoje; d = addDia(d, 1)) banco += calcDia(f, d, porDia[d] || [], ajDia[d] || [], hoje).saldo;
+  for (let d = primeiros; d <= hoje; d = addDia(d, 1)) banco += calcDia(f, d, porDia[d] || [], ajDia[d] || [], hoje, af(d)).saldo;
 
-  // mês escolhido
   const [ano, mes] = G.mes.split('-').map(Number);
   const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
   let tTrab = 0, tPrev = 0, tSaldo = 0;
@@ -592,16 +825,17 @@ async function abaEspelho(){
   for (let i = 1; i <= ultimo; i++) {
     const ds = `${G.mes}-${String(i).padStart(2, '0')}`;
     const b = porDia[ds] || [], a = ajDia[ds] || [];
-    const r = calcDia(f, ds, b, a, hoje);
+    const r = calcDia(f, ds, b, a, hoje, af(ds));
     if (!r.futuro && !r.antes) { tTrab += r.trab; tPrev += r.prev; tSaldo += r.saldo; }
     linhas.push({ds, b, a, r});
   }
   G.csv = {f, linhas};
+  const doMes = afT.filter(x => x.inicio <= `${G.mes}-31` && x.fim >= `${G.mes}-01`);
 
   $('#res').innerHTML = `<div class="kpis">
       <div><small>Trabalhado no mês</small><strong>${fmtHM(tTrab)}</strong><small>previsto até hoje ${fmtHM(tPrev)}</small></div>
       <div><small>Saldo do mês</small><strong class="${clsSaldo(tSaldo)}">${fmtSaldo(tSaldo)}</strong><small>tolerância ${f.tolerancia_min} min/dia</small></div>
-      <div class="banco"><small>Banco de horas hoje</small><strong>${fmtSaldo(banco)}</strong><small>desde ${f.inicio.split('-').reverse().join('/')}</small></div></div>
+      <div class="banco"><small>Banco de horas hoje</small><strong>${fmtSaldo(banco)}</strong><small>desde ${dataBR(f.inicio)}</small></div></div>
     <div class="scroll"><table class="stack"><thead><tr><th>Dia</th><th>Batidas</th><th>Trabalhado</th><th>Previsto</th><th>Saldo</th><th>Observações</th></tr></thead><tbody>
     ${linhas.map(({ds, b, a, r}) => `<tr class="${r.futuro || r.antes ? 'fut' : ''} ${[0, 6].includes(dow(ds)) ? 'fds' : ''}">
       <td>${DIAS[dow(ds)]} ${ds.slice(8)}</td>
@@ -609,32 +843,83 @@ async function abaEspelho(){
       <td>${b.length || r.trab ? fmtHM(r.trab) + (r.aberto && ds === hoje ? '…' : '') : ''}</td>
       <td>${r.prev ? fmtHM(r.prev) : ''}</td>
       <td class="${clsSaldo(r.saldo)}">${r.conta && (r.saldo || b.length || r.prev) ? fmtSaldo(r.saldo) : ''}</td>
-      <td>${r.aberto && ds < hoje ? '<span class="aviso">Batida faltando</span> ' : ''}${!b.length && r.prev && ds < hoje && !r.antes && !a.length ? '<span class="aviso">Falta</span> ' : ''}${a.map(x => `<button class="chip aj" data-j="${x.id}">${esc(x.motivo)} ${fmtSaldo(x.minutos)}</button>`).join('')}</td></tr>`).join('')}
+      <td>${r.af ? `<button class="chip afc" data-af="${r.af.id}">${TIPOS_AF[r.af.tipo] || 'Afastado'}${r.af.anexo ? ' · anexo' : ''}</button> ` : ''}${r.aberto && ds < hoje ? '<span class="aviso">Batida faltando</span> ' : ''}${r.fer && !r.af ? `<span class="chip ferc">${esc(ferLabel(r.fer))}</span> ` : ''}${!b.length && !r.af && r.prev && ds < hoje && !r.antes && !a.length && r.fer?.decisao !== 'banco' ? '<span class="aviso">Falta</span> ' : ''}${a.map(x => `<button class="chip aj" data-j="${x.id}">${esc(x.motivo)} ${fmtSaldo(x.minutos)}${x.criado_por && x.criado_por !== 'gestor' ? ` · ${esc(x.criado_por)}` : ''}</button>`).join('')}</td></tr>`).join('')}
     </tbody></table></div>
-    <p class="dica">* batida lançada pelo gestor. Toque numa batida ou ajuste para ver ou excluir.</p>`;
+    <p class="dica">* batida lançada pelo gestor. Toque numa batida, ajuste ou afastamento para ver ou excluir.</p>
+    ${doMes.length ? `<div class="card" style="margin-top:16px"><h3>Férias, folgas e atestados neste mês</h3><ul class="afl">${doMes.map(x => `<li><span><b>${TIPOS_AF[x.tipo] || x.tipo}</b> · ${dataBR(x.inicio)}${x.fim !== x.inicio ? ' a ' + dataBR(x.fim) : ''}${x.obs ? ' · ' + esc(x.obs) : ''}</span><button class="txt" data-af="${x.id}">${x.anexo ? 'ver anexo / excluir' : 'ver / excluir'}</button></li>`).join('')}</ul></div>` : ''}`;
 
   $('#res').querySelectorAll('[data-b]').forEach(el => el.onclick = () => {
     const x = bsT.find(y => y.id == el.dataset.b);
-    modal('Excluir batida?', `<p>${diaDe(x.momento).split('-').reverse().join('/')} às <b>${hora(x.momento)}</b> · ${x.origem === 'manual' ? 'lançada pelo gestor' : 'registrada no app'}${x.distancia_m != null ? ` · ${x.distancia_m} m do local` : ''}${x.motivo ? `<br>Motivo: ${esc(x.motivo)}` : ''}</p>`,
+    modal('Excluir batida?', `<p>${dataBR(diaDe(x.momento))} às <b>${hora(x.momento)}</b> · ${x.origem === 'manual' ? 'lançada pelo gestor' : 'registrada no app'}${x.distancia_m != null ? ` · ${x.distancia_m} m do local` : ''}${x.motivo ? `<br>Motivo: ${esc(x.motivo)}` : ''}</p>`,
       async () => { chk(await sb.from('batidas').delete().eq('id', x.id)); abaEspelho(); }, {ok: 'Excluir', classe: 'perigo'});
   });
   $('#res').querySelectorAll('[data-j]').forEach(el => el.onclick = () => {
     const x = ajT.find(y => y.id == el.dataset.j);
-    modal('Excluir ajuste?', `<p>${x.data.split('-').reverse().join('/')} · ${esc(x.motivo)} · <b>${fmtSaldo(x.minutos)}</b></p>`,
+    modal('Excluir ajuste?', `<p>${dataBR(x.data)} · ${esc(x.motivo)} · <b>${fmtSaldo(x.minutos)}</b>${x.criado_por && x.criado_por !== 'gestor' ? `<br>Feito por: ${esc(x.criado_por)}` : ''}</p>`,
       async () => { chk(await sb.from('ajustes').delete().eq('id', x.id)); abaEspelho(); }, {ok: 'Excluir', classe: 'perigo'});
   });
+  $('#res').querySelectorAll('[data-af]').forEach(el => el.onclick = () => detalheAf(afT.find(y => y.id == el.dataset.af)));
   $('#csv').onclick = exportarCSV;
 }
 
-function novaBatida(f){
-  const fm = modal('Batida manual · ' + f.nome, `<div class="grid2"><label>Dia<input type="date" name="d" required value="${hojeStr()}"></label>
+// ---------- férias, folga e atestado ----------
+function novoAfastamento(f){
+  const h = hojeStr();
+  const fm = modal('Férias, folga ou atestado · ' + f.nome, `
+    <label>Tipo<select name="t"><option value="atestado">Atestado / afastado por saúde</option><option value="ferias">Férias</option><option value="folga">Folga (não desconta)</option><option value="compensacao">Folga pelo banco de horas (desconta)</option></select></label>
+    <div class="grid2"><label>De<input type="date" name="de" required value="${h}"></label><label>Até<input type="date" name="ate" required value="${h}"></label></div>
+    <p class="dica" id="qd"></p>
+    <label>Observação<input name="o" placeholder="Ex.: CID não informado, retorno dia 20"></label>
+    <label>Anexo (PDF ou foto do atestado)<input type="file" name="arq" accept="application/pdf,image/*"></label>
+    <p class="dica">O atestado (foto ou PDF) sai numa folha inteira no relatório impresso. Do PDF sai a primeira página.</p>
+    <p class="dica">Atestado, férias e folga: o dia não conta como falta (fica zerado). Folga pelo banco: o dia desconta do banco de horas.</p>`,
+    async fm => {
+      const de = fm.de.value, ate = fm.ate.value, arq = fm.arq.files[0];
+      if (ate < de) throw new Error('A data final é antes da inicial.');
+      let anexo = null, anexo_nome = null;
+      if (arq) {
+        if (arq.size > 10e6) throw new Error('Arquivo muito grande (máx. 10 MB).');
+        anexo_nome = arq.name.slice(0, 120);
+        anexo = `${f.id}/${Date.now()}-${anexo_nome.normalize('NFD').replace(/[^\w.-]+/g, '_')}`;
+        const up = await sb.storage.from('atestados').upload(anexo, arq, {contentType: arq.type || 'application/octet-stream'});
+        if (up.error) throw new Error('Não consegui enviar o anexo: ' + up.error.message);
+      }
+      let anexo_preview = null;
+      if (arq && /^image\//.test(arq.type)) { try { anexo_preview = await reduzImagem(arq, 1600, 0.78); } catch {} }
+      else if (arq && /pdf$/i.test(arq.type || arq.name)) { try { anexo_preview = await pdfParaImagem({data: new Uint8Array(await arq.arrayBuffer())}); } catch {} }
+      const r = await sb.from('afastamentos').insert({funcionario_id: f.id, tipo: fm.t.value, inicio: de, fim: ate, obs: fm.o.value.trim() || null, anexo, anexo_nome, anexo_preview});
+      if (r.error) { if (anexo) await sb.storage.from('atestados').remove([anexo]); throw new Error(r.error.message); }
+      abaEspelho();
+    });
+  const qd = () => { const de = fm.de.value, ate = fm.ate.value; if (de && ate && ate >= de) { const n = Math.round((new Date(ate) - new Date(de)) / 864e5) + 1; fm.querySelector('#qd').textContent = `${n} dia${n > 1 ? 's' : ''}`; } };
+  fm.de.onchange = () => { if (fm.ate.value < fm.de.value) fm.ate.value = fm.de.value; qd(); };
+  fm.ate.onchange = qd; qd();
+}
+async function detalheAf(x){
+  if (!x) return;
+  const fm = modal(`${TIPOS_AF[x.tipo] || 'Afastamento'}`, `<p><b>${dataBR(x.inicio)}${x.fim !== x.inicio ? ' a ' + dataBR(x.fim) : ''}</b>${x.obs ? '<br>' + esc(x.obs) : ''}</p>
+    <p id="anx">${x.anexo ? 'Carregando anexo…' : '<span class="dica">Sem anexo.</span>'}</p>`,
+    async () => {
+      if (x.anexo) await sb.storage.from('atestados').remove([x.anexo]);
+      chk(await sb.from('afastamentos').delete().eq('id', x.id)); abaEspelho();
+    }, {ok: 'Excluir', classe: 'perigo'});
+  if (x.anexo) {
+    const {data, error} = await sb.storage.from('atestados').createSignedUrl(x.anexo, 3600);
+    const el = fm.querySelector('#anx'); if (!el) return;
+    el.innerHTML = error ? `<span class="erro">Não consegui abrir o anexo: ${esc(error.message)}</span>`
+      : `<a class="pri" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:12px;text-decoration:none" href="${esc(data.signedUrl)}" target="_blank" rel="noopener">Abrir anexo${x.anexo_nome ? ' · ' + esc(x.anexo_nome) : ''}</a>`;
+  }
+}
+
+function novaBatida(f, dia, depois){
+  const fm = modal('Batida manual · ' + f.nome, `<div class="grid2"><label>Dia<input type="date" name="d" required value="${dia || hojeStr()}"></label>
     <label>Hora<input type="time" name="h" required></label></div>
     <label>Motivo<input name="m" required placeholder="Ex.: esqueceu de bater, celular sem bateria"></label>`,
     async fm => {
       const d = fm.d.value, h = fm.h.value, m = fm.m.value.trim();
       if (!m) throw new Error('Informe o motivo');
       chk(await sb.from('batidas').insert({funcionario_id: f.id, momento: `${d}T${h}:00-03:00`, tipo: 'manual', origem: 'manual', motivo: m}));
-      abaEspelho();
+      (depois || abaEspelho)();
     });
 }
 
@@ -657,7 +942,7 @@ function exportarCSV(){
   const q = v => `"${String(v).replace(/"/g, '""')}"`;
   const rows = [['Data', 'Dia', 'Batidas', 'Trabalhado', 'Previsto', 'Saldo', 'Observações']];
   linhas.forEach(({ds, b, a, r}) => rows.push([ds.split('-').reverse().join('/'), DIAS[dow(ds)], b.map(x => hora(x.momento) + (x.origem === 'manual' ? '*' : '')).join(' '),
-    b.length ? fmtHM(r.trab) : '', r.prev ? fmtHM(r.prev) : '', r.conta ? fmtSaldo(r.saldo) : '', a.map(x => `${x.motivo} ${fmtSaldo(x.minutos)}`).join('; ')]));
+    b.length ? fmtHM(r.trab) : '', r.prev ? fmtHM(r.prev) : '', r.conta ? fmtSaldo(r.saldo) : '', [r.af ? (TIPOS_AF[r.af.tipo] || 'Afastado') : '', r.fer && !r.af ? ferLabel(r.fer) : '', ...a.map(x => `${x.motivo} ${fmtSaldo(x.minutos)}`)].filter(Boolean).join('; ')]));
   const csv = '\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
@@ -670,7 +955,7 @@ async function abaFunc(){
   const c = $('#cont');
   c.innerHTML = `<div class="barra"><h2 style="margin:0;flex:1">Funcionários</h2><button class="pri" id="nf">+ Novo funcionário</button></div>
   ${G.func.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Nome</th><th>Cargo</th><th>Semana</th><th>Almoço</th><th>PIN</th><th>Local</th><th>Situação</th><th></th></tr></thead><tbody>
-  ${G.func.map(f => `<tr><td><b>${esc(f.nome)}</b></td><td>${esc(f.cargo || '')}</td><td>${fmtHM(f.jornada.reduce((s, x) => s + x, 0))}</td><td>${f.almoco_min} min</td>
+  ${G.func.map(f => `<tr><td><span class="nomecel">${avatar(f, 'p')}<b>${esc(f.nome)}</b>${f.papel === 'fiscal' ? ' <span class="st af">Fiscal</span>' : f.papel === 'gestor' ? ' <span class="st af">Gestor</span>' : ''}</span></td><td>${esc(f.cargo || '')}</td><td>${fmtHM(f.jornada.reduce((s, x) => s + x, 0))}</td><td>${f.almoco_min} min</td>
     <td>${f.temPin ? 'ok' : '<span class="aviso">sem PIN</span>'}</td><td>${f.exige_local ? 'exige GPS' : 'livre'}</td><td>${f.ativo ? 'Ativo' : 'Inativo'}</td>
     <td><button class="sec" data-e="${f.id}">Editar</button></td></tr>`).join('')}</tbody></table></div>`
   : `<div class="card"><p>Nenhum funcionário cadastrado. Clique em <b>+ Novo funcionário</b>.</p></div>`}`;
@@ -678,26 +963,44 @@ async function abaFunc(){
   c.querySelectorAll('[data-e]').forEach(b => b.onclick = () => formFunc(G.func.find(f => f.id === b.dataset.e)));
 }
 
+async function lerFoto(file){
+  if (file.size > 15e6) throw new Error('Foto muito grande (máx. 15 MB)');
+  const url = URL.createObjectURL(file), img = new Image();
+  await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('Não consegui abrir essa foto')); img.src = url; });
+  const w = img.naturalWidth, hh = img.naturalHeight, s = Math.min(w, hh), c = document.createElement('canvas');
+  c.width = c.height = 256;
+  c.getContext('2d').drawImage(img, (w - s) / 2, (hh - s) / 2, s, s, 0, 0, 256, 256); URL.revokeObjectURL(url);
+  return c.toDataURL('image/jpeg', 0.82);
+}
+
 function formFunc(f){
   const novo = !f;
-  f ||= {nome: '', cargo: '', jornada: [0, 480, 480, 480, 480, 480, 240], almoco_min: 60, tolerancia_min: 10, exige_local: false, saldo_inicial_min: 0, inicio: hojeStr(), ativo: true};
-  let id = f.id;
+  f ||= {nome: '', cargo: '', jornada: [0, 480, 480, 480, 480, 480, 240], almoco_min: 60, tolerancia_min: 10, exige_local: false, saldo_inicial_min: 0, inicio: hojeStr(), ativo: true, papel: 'funcionario', foto: null};
+  let id = f.id, foto = f.foto || null;
+  const papelAntes = f.papel || 'funcionario';
   const fm = modal(novo ? 'Novo funcionário' : 'Editar ' + f.nome, `
+    <div class="fotoedit"><span id="fprev">${avatar(f, 'g')}</span><div><label class="sec" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:12px;margin:0;cursor:pointer">Escolher foto<input type="file" name="foto" accept="image/*" hidden></label>
+      <button type="button" class="txt" id="rfoto">Remover</button><p class="dica" style="margin:4px 0 0">A foto aparece para todos no app.</p></div></div>
     <label>Nome<input name="nome" required value="${esc(f.nome)}"></label>
     <label>Cargo<input name="cargo" value="${esc(f.cargo || '')}"></label>
+    <label>Função no app<select name="papel"><option value="funcionario" ${!['fiscal', 'gestor'].includes(papelAntes) ? 'selected' : ''}>Funcionário (só bate ponto)</option><option value="fiscal" ${papelAntes === 'fiscal' ? 'selected' : ''}>Fiscal de horas (bate ponto e acompanha todos)</option><option value="gestor" ${papelAntes === 'gestor' ? 'selected' : ''}>Gestor (bate ponto e abre o painel pelo PIN)</option></select></label>
+    <p class="dica" id="dfisc" ${papelAntes === 'fiscal' ? '' : 'hidden'}>O fiscal entra pelo link <b>#fiscal</b> com o PIN dele (6 números). Ele vê as batidas de todos e pode adicionar ou retirar horas. Tudo o que ele fizer aparece na aba Alterações.</p>
     <label>Horas previstas por dia (h:mm)</label>
     <div class="dias">${DIAS.map((d, i) => `<label>${d}<input name="j${i}" value="${f.jornada[i] ? fmtHM(f.jornada[i]) : '0'}" inputmode="decimal"></label>`).join('')}</div>
-    <p class="dica">Modelos: <button type="button" class="txt" data-p="0,480,480,480,480,480,240">Seg–Sex 8h + Sáb 4h</button> <button type="button" class="txt" data-p="0,528,528,528,528,528,0">Seg–Sex 8h48</button> <button type="button" class="txt" data-p="0,540,540,540,540,480,0">Seg–Qui 9h, Sex 8h</button></p>
+    <p class="dica">Modelos: <button type="button" class="txt" data-p="0,480,480,480,480,480,240">Seg–Sex 8h + Sáb 4h</button> <button type="button" class="txt" data-p="0,480,480,480,480,480,0">Seg–Sex 8h</button> <button type="button" class="txt" data-p="0,528,528,528,528,528,0">Seg–Sex 8h48</button></p>
     <div class="grid2"><label>Almoço (minutos)<input name="alm" type="number" min="0" max="240" value="${f.almoco_min}"></label>
     <label>Tolerância por dia (min)<input name="tol" type="number" min="0" max="60" value="${f.tolerancia_min}"></label>
     <label>Banco de horas inicial (h:mm)<input name="sal" value="${fmtHM(f.saldo_inicial_min)}" placeholder="0:00 ou -2:30"></label>
     <label>Começa a contar em<input name="ini" type="date" required value="${f.inicio}"></label></div>
-    <label>${novo ? 'PIN (4 a 6 números)' : 'Novo PIN (deixe vazio para manter)'}<input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" ${novo ? 'required' : ''} autocomplete="off"></label>
+    <label><span id="lpin">${novo ? 'PIN' : 'Novo PIN (deixe vazio para manter)'}</span><input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" ${novo ? 'required' : ''} autocomplete="off"></label>
     <label class="chk"><input type="checkbox" name="loc" ${f.exige_local ? 'checked' : ''}> Só pode bater ponto no local da empresa (GPS)</label>
     <label class="chk"><input type="checkbox" name="atv" ${f.ativo ? 'checked' : ''}> Ativo</label>`,
     async fm => {
+      const papel = fm.papel.value, pin = fm.pin.value.trim();
+      if (papel === 'fiscal' && pin && pin.length < 6) throw new Error('O PIN do fiscal precisa ter 6 números.');
+      if (papel === 'fiscal' && papelAntes !== 'fiscal' && !pin) throw new Error('Para virar fiscal, crie um PIN novo de 6 números.');
       const dados = {
-        nome: fm.nome.value.trim(), cargo: fm.cargo.value.trim() || null,
+        nome: fm.nome.value.trim(), cargo: fm.cargo.value.trim() || null, papel, foto,
         jornada: DIAS.map((_, i) => Math.max(0, parseHM(fm['j' + i].value))),
         almoco_min: +fm.alm.value || 0, tolerancia_min: +fm.tol.value || 0,
         saldo_inicial_min: parseHM(fm.sal.value), inicio: fm.ini.value,
@@ -705,11 +1008,421 @@ function formFunc(f){
       };
       if (!id) id = chk(await sb.from('funcionarios').insert(dados).select('id').single()).id;
       else chk(await sb.from('funcionarios').update(dados).eq('id', id));
-      const pin = fm.pin.value.trim();
       if (pin) { const r = await sb.rpc('definir_pin', {p_id: id, p_pin: pin}); if (r.error) { await carregaFunc(); throw new Error('Dados salvos, mas o PIN não: ' + r.error.message); } }
       await carregaFunc(); abaFunc();
     });
+  const lpin = () => { const fis = fm.papel.value === 'fiscal'; fm.querySelector('#dfisc').hidden = !fis; fm.querySelector('#lpin').textContent = (novo ? 'PIN' : 'Novo PIN (deixe vazio para manter)') + (fis ? ' · 6 números' : ' · 4 a 6 números'); };
+  fm.papel.onchange = lpin; lpin();
+  const desenha = () => fm.querySelector('#fprev').innerHTML = avatar({nome: fm.nome.value, foto}, 'g');
+  fm.foto.onchange = async e => { const fl = e.target.files[0]; if (!fl) return; try { foto = await lerFoto(fl); desenha(); } catch (x) { alertaModal(fm, x.message); } };
+  fm.querySelector('#rfoto').onclick = () => { foto = null; desenha(); };
   fm.querySelectorAll('[data-p]').forEach(b => b.onclick = () => b.dataset.p.split(',').forEach((m, i) => fm['j' + i].value = +m ? fmtHM(+m) : '0'));
+}
+const alertaModal = (fm, msg) => { const e = fm.querySelector('.erro'); if (e) { e.textContent = msg; e.hidden = false; } };
+
+// ---------- DECIDIR PEDIDO (gestor e fiscal) ----------
+function decidirPedido(p, f, aprovar, recusar){
+  const fm = modal('Pedido de ' + (f?.nome || 'funcionário'), `<p><b>${esc(TIPOS_PED[p.tipo] || p.tipo)}</b> · ${DIAS[dow(p.data)]} ${dataBR(p.data)}${p.hora ? ' às ' + p.hora.slice(0, 5) : ''}<br>${esc(p.descricao || '')}</p>
+    <div class="seg"><label><input type="radio" name="dec" value="ok" checked><span>Aprovar</span></label><label><input type="radio" name="dec" value="no"><span>Recusar</span></label></div>
+    <div id="dok">${p.tipo === 'esqueci'
+      ? `<label>Lançar a batida que faltou às<input type="time" name="hb" value="${esc((p.hora || '').slice(0, 5))}"></label>`
+      : `<div class="seg"><label><input type="radio" name="op" value="1" checked><span>+ Adicionar horas</span></label><label><input type="radio" name="op" value="-1"><span>− Retirar horas</span></label></div>
+         <label>Quantas horas?</label><div class="chips">${['0:30', '1:00', '2:00', '4:00'].map(v => `<button type="button" class="chip" data-h="${v}">${v}</button>`).join('')}</div><input name="hh" inputmode="decimal" placeholder="Ex.: 1:30" aria-label="Horas">`}</div>
+    <label>Resposta para o funcionário (opcional)<input name="rp" maxlength="200"></label>`,
+    async fm => {
+      const ok = fm.querySelector('[name=dec]:checked').value === 'ok', rp = fm.rp.value.trim();
+      if (!ok) return recusar(rp);
+      if (p.tipo === 'esqueci') { if (!fm.hb.value) throw new Error('Informe o horário da batida.'); return aprovar({hora: fm.hb.value, rp}); }
+      const min = Math.abs(parseHM(fm.hh.value)) * +fm.querySelector('[name=op]:checked').value;
+      if (!min) throw new Error('Informe quantas horas.');
+      return aprovar({minutos: min, rp});
+    }, {ok: 'Confirmar'});
+  fm.querySelectorAll('[name=dec]').forEach(r => r.onchange = () => { fm.querySelector('#dok').hidden = fm.querySelector('[name=dec]:checked').value !== 'ok'; });
+  fm.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { fm.hh.value = b.dataset.h; });
+}
+function htmlPedidos(lista, nomeDe){
+  return lista.map(p => { const f = nomeDe(p.funcionario_id); return `<div class="card pedcard"><div class="fhead">${avatar(f || {nome: '?'})}<div><h3>${esc(f?.nome || '—')}</h3><span class="st pend">Aguardando</span></div></div>
+    <div><b>${esc(TIPOS_PED[p.tipo] || p.tipo)}</b> · ${DIAS[dow(p.data)]} ${dataBR(p.data)}${p.hora ? ' às ' + p.hora.slice(0, 5) : ''}</div>
+    <div class="dica">${esc(p.descricao || '')}</div>
+    <div class="acoes"><button class="pri" data-ped="${p.id}">Responder</button></div></div>`; }).join('');
+}
+
+// ---------- ABA: PEDIDOS ----------
+async function abaPed(){
+  const c = $('#cont');
+  const rows = chk(await sb.from('pedidos').select('*').order('id', {ascending: false}).limit(200));
+  if (!$('#cont') || G.aba !== 'ped') return;
+  const pend = rows.filter(p => p.status === 'pendente').reverse(), outros = rows.filter(p => p.status !== 'pendente').slice(0, 60);
+  atualizaBadgePed(pend.length);
+  const fDe = id => G.func.find(f => f.id === id);
+  c.innerHTML = `<h2>Pedidos de ajuste</h2><p class="dica">Os funcionários pedem pelo app (esqueceu de bater, saída autorizada, hora extra). O fiscal também pode responder; o que ele decidir aparece em Alterações.</p>
+    ${pend.length ? `<div class="cards">${htmlPedidos(pend, fDe)}</div>` : '<div class="card"><p>Nenhum pedido esperando resposta.</p></div>'}
+    ${outros.length ? `<h3 style="margin-top:22px">Respondidos</h3><div class="scroll"><table class="stack"><thead><tr><th>Funcionário</th><th>Dia</th><th>Pedido</th><th>Situação</th><th>Respondido por</th></tr></thead><tbody>
+      ${outros.map(p => `<tr><td>${esc(fDe(p.funcionario_id)?.nome || '—')}</td><td>${dataBR(p.data)}${p.hora ? ' ' + p.hora.slice(0, 5) : ''}</td><td>${esc(TIPOS_PED[p.tipo] || p.tipo)}<br><small class="dica">${esc(p.descricao || '')}</small></td><td><span class="st ${ST_PED[p.status]?.[0]}">${ST_PED[p.status]?.[1] || p.status}</span>${p.resposta ? `<br><small class="dica">${esc(p.resposta)}</small>` : ''}</td><td>${esc(p.decidido_por || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+  c.querySelectorAll('[data-ped]').forEach(b => b.onclick = () => {
+    const p = pend.find(x => x.id == b.dataset.ped), f = fDe(p.funcionario_id);
+    const fecha = async (status, rp) => chk(await sb.from('pedidos').update({status, resposta: rp || null, decidido_por: 'Administração', decidido_em: new Date().toISOString()}).eq('id', p.id).eq('status', 'pendente'));
+    decidirPedido(p, f, async ({hora, minutos, rp}) => {
+      if (hora) chk(await sb.from('batidas').insert({funcionario_id: p.funcionario_id, momento: `${p.data}T${hora}:00-03:00`, tipo: 'manual', origem: 'manual', motivo: 'Pedido aprovado: ' + (p.descricao || TIPOS_PED[p.tipo])}));
+      else chk(await sb.from('ajustes').insert({funcionario_id: p.funcionario_id, data: p.data, minutos, motivo: ('Pedido: ' + (p.descricao || TIPOS_PED[p.tipo])).slice(0, 200), criado_por: 'gestor'}));
+      await fecha('aprovado', rp); abaPed();
+    }, async rp => { await fecha('recusado', rp); abaPed(); });
+  });
+}
+
+// ---------- ABA: FERIADOS ----------
+async function abaFer(){
+  const c = $('#cont');
+  await carregaFer();
+  G.ano ||= +hojeStr().slice(0, 4);
+  const ano = G.ano, lista = Object.values(FER).filter(x => x.data.startsWith(ano + '-')).sort((a, b) => a.data < b.data ? -1 : 1);
+  const pend = lista.filter(x => x.decisao === 'pendente' && x.data >= hojeStr()).length;
+  c.innerHTML = `<h2>Feriados e folgas da empresa</h2>
+    <p class="dica">Os feriados nacionais, de São Paulo (estado) e da capital já entram sozinhos. Para cada dia, escolha como fica: <b>Folga abonada</b> (dia zerado; quem trabalhar ganha as horas no banco), <b>Meio período</b>, <b>Folga pelo banco</b> (desconta do banco), <b>Dia normal</b>. Pontos facultativos (Carnaval, vésperas) vêm como "A decidir" e contam como dia normal até você escolher.</p>
+    <div class="feranos"><button class="sec" id="fa" aria-label="Ano anterior">‹</button><b style="font-size:20px">${ano}</b><button class="sec" id="fp" aria-label="Próximo ano">›</button>
+      <span style="flex:1"></span><button class="pri" id="fnovo">+ Emenda ou folga da empresa</button></div>
+    ${pend ? `<p class="aviso-func" style="margin:0 0 12px">${pend} dia${pend > 1 ? 's' : ''} ainda a decidir.</p>` : ''}
+    <div class="scroll"><table class="stack ferlist"><thead><tr><th>Data</th><th>Nome</th><th>Tipo</th><th>Como fica</th><th></th></tr></thead><tbody>
+    ${lista.map(x => `<tr><td>${DIAS[dow(x.data)]} ${dataBR(x.data)}</td><td><b>${esc(x.nome)}</b></td><td>${TIPOS_FER[x.tipo] || x.tipo}</td>
+      <td><select data-fd="${x.data}" aria-label="Como fica ${esc(x.nome)}">${Object.entries(DECISOES).map(([k, t]) => `<option value="${k}" ${x.decisao === k ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
+      <td>${x.auto ? (FER_DB.some(r => r.data === x.data) ? `<button class="txt" data-fr="${x.data}">voltar ao padrão</button>` : '') : `<button class="txt" data-fx="${x.data}">excluir</button>`}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  $('#fa').onclick = () => { G.ano--; abaFer(); };
+  $('#fp').onclick = () => { G.ano++; abaFer(); };
+  c.querySelectorAll('[data-fd]').forEach(s => s.onchange = async () => {
+    const x = FER[s.dataset.fd];
+    try { chk(await sb.from('feriados').upsert({data: x.data, nome: x.nome, tipo: x.tipo, decisao: s.value})); await abaFer(); }
+    catch (e) { alert0(e.message); }
+  });
+  c.querySelectorAll('[data-fr]').forEach(b => b.onclick = async () => { chk(await sb.from('feriados').delete().eq('data', b.dataset.fr)); abaFer(); });
+  c.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => modal('Excluir este dia?', `<p>${dataBR(b.dataset.fx)} · ${esc(FER[b.dataset.fx]?.nome || '')}</p>`,
+    async () => { chk(await sb.from('feriados').delete().eq('data', b.dataset.fx)); abaFer(); }, {ok: 'Excluir', classe: 'perigo'}));
+  $('#fnovo').onclick = () => modal('Emenda ou folga da empresa', `<div class="grid2"><label>Dia<input type="date" name="d" required></label>
+      <label>Tipo<select name="t"><option value="emenda">Emenda de feriado</option><option value="empresa">Folga da empresa</option></select></label></div>
+    <label>Nome<input name="n" required maxlength="60" placeholder="Ex.: Emenda de Corpus Christi"></label>
+    <label>Como fica<select name="dc"><option value="folga">Folga abonada (a empresa dá, não desconta)</option><option value="banco">Folga pelo banco de horas (desconta)</option><option value="meio">Meio período</option></select></label>`,
+    async fm => { chk(await sb.from('feriados').upsert({data: fm.d.value, nome: fm.n.value.trim(), tipo: fm.t.value, decisao: fm.dc.value})); G.ano = +fm.d.value.slice(0, 4); abaFer(); });
+}
+const alert0 = msg => modal('Aviso', `<p>${esc(msg)}</p>`, async () => {}, {ok: 'Ok'});
+
+// ---------- ABA: ALTERAÇÕES DO FISCAL ----------
+async function abaAlt(){
+  const c = $('#cont');
+  const rows = chk(await sb.from('auditoria').select('*').order('id', {ascending: false}).limit(300));
+  if (!$('#cont') || G.aba !== 'alt') return;
+  if (rows[0]) LS.set('ponto_aud_visto', String(rows[0].id));
+  atualizaBadge(0);
+  const nome = id => G.func.find(f => f.id === id)?.nome || '—';
+  c.innerHTML = `<h2>Alterações feitas pelo fiscal</h2><p class="dica">Tudo o que o fiscal adiciona, retira ou desfaz aparece aqui, inclusive nas horas dele mesmo. Só você vê esta aba.</p>
+    ${rows.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Quando</th><th>Quem</th><th>O que fez</th><th>Funcionário</th><th>Detalhes</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${dataBR(diaDe(r.momento))} ${hora(r.momento)}</td><td>${esc(r.autor)}</td><td><b>${esc(r.acao)}</b></td><td>${esc(nome(r.funcionario_id))}${r.autor_id && r.autor_id === r.funcionario_id ? ' <span class="aviso">(nele mesmo)</span>' : ''}</td><td>${esc(r.detalhes || '')}</td></tr>`).join('')}</tbody></table></div>`
+    : '<div class="card"><p>Nenhuma alteração do fiscal até agora.</p></div>'}`;
+}
+async function carregaFer(){ try { montaFeriados(chk(await sb.from('feriados').select('*'))); } catch { montaFeriados([]); } }
+async function checaBadge(){
+  try { const p = chk(await sb.from('pedidos').select('id').eq('status', 'pendente').limit(100)); atualizaBadgePed(p.length); } catch {}
+  try {
+    const r = chk(await sb.from('auditoria').select('id').order('id', {ascending: false}).limit(50));
+    const v = +(LS.get('ponto_aud_visto') || 0);
+    atualizaBadge(r.filter(x => x.id > v).length);
+  } catch {}
+}
+function atualizaBadgePed(n){
+  const b = app.querySelector('[data-a=ped]');
+  if (b) b.innerHTML = 'Pedidos' + (n ? ` <span class="badge" aria-label="${n} pendentes">${n}</span>` : '');
+}
+function atualizaBadge(n){
+  const b = app.querySelector('[data-a=alt]');
+  if (b) b.innerHTML = 'Alterações' + (n ? ` <span class="badge" aria-label="${n} novas">${n >= 50 ? '50+' : n}</span>` : '');
+}
+
+// =====================================================================
+//  APP DO FISCAL DE HORAS (#fiscal)
+// =====================================================================
+const FIS = {pin: null, eu: null, funcs: null, aba: 'hoje', dia: null, fid: null, mes: null};
+const pinFiscal = {
+  get(){ try { return sessionStorage.getItem('ponto_fiscal') } catch { return FIS.pin } },
+  set(v){ FIS.pin = v; try { v ? sessionStorage.setItem('ponto_fiscal', v) : sessionStorage.removeItem('ponto_fiscal') } catch {} }
+};
+function fiscal(){
+  FIS.pin = pinFiscal.get();
+  app.innerHTML = `${topo('Fiscal de horas', '<a href="#" class="link">Bater ponto</a>')}<main class="telaponto fiscal"><div class="wrap" id="fx"></div></main>`;
+  montaTopo(); carregaVisual();
+  FIS.pin ? fiscalBase() : fiscalLogin();
+}
+function fiscalLogin(msg){
+  limparTimers();
+  document.querySelectorAll('.modal').forEach(m => m.remove());
+  $('#fx').innerHTML = `<section class="relogio"><div class="logogrande" data-marca="logo"></div><h1>Fiscal de horas</h1></section><section class="card" id="cx" style="max-width:420px;margin:0 auto;text-align:center"></section>`;
+  aplicaVisual(null, false);
+  teclado(msg, {titulo: 'Digite seu PIN de fiscal', lembrar: false, ok: async pin => {
+    $('#cx').innerHTML = '<p class="carregando">Verificando…</p>';
+    const {data, error} = await sb.rpc('fiscal_dados', {p_pin: pin, p_de: hojeStr(), p_ate: hojeStr()});
+    if (error) return fiscalLogin('Sem conexão. Tente de novo.');
+    if (data.erro) return fiscalLogin(data.erro);
+    pinFiscal.set(pin); FIS.eu = data.eu; FIS.funcs = data.funcs; FIS.dia = hojeStr(); FIS.aba = 'hoje';
+    fiscalBase(data);
+  }});
+}
+async function rpcF(nome, args){
+  const {data, error} = await sb.rpc(nome, {p_pin: FIS.pin, ...args});
+  if (error) throw new Error('Sem conexão. Tente de novo.');
+  if (data?.erro) {
+    if (/PIN de fiscal|tentativas/.test(data.erro)) { pinFiscal.set(null); fiscalLogin(data.erro); }
+    throw new Error(data.erro);
+  }
+  return data;
+}
+function fiscalBase(pre){
+  $('#fx').innerHTML = `<nav class="fabas"><button data-fa="hoje">Dia a dia</button><button data-fa="hist">Histórico</button><button data-fa="sair" aria-label="Sair">Sair</button></nav><section id="fc"></section>`;
+  $('#fx').querySelectorAll('[data-fa]').forEach(b => b.onclick = () => {
+    if (b.dataset.fa === 'sair') { pinFiscal.set(null); FIS.funcs = null; FIS.fid = null; return fiscalLogin(); }
+    FIS.aba = b.dataset.fa; if (FIS.aba === 'hist') FIS.fid = null; fiscalAba();
+  });
+  fiscalAba(pre);
+}
+function fiscalAba(pre){
+  limparTimers();
+  $('#fx').querySelectorAll('[data-fa]').forEach(b => b.classList.toggle('on', b.dataset.fa === FIS.aba));
+  (FIS.aba === 'hoje' ? fiscalHoje(pre) : fiscalHist()).catch(e => { if ($('#fc') && FIS.pin) $('#fc').innerHTML = `<div class="card"><p class="erro">${esc(e.message)}</p><button class="pri largo" id="tn">Tentar de novo</button></div>`, $('#tn').onclick = () => fiscalAba(); });
+}
+async function fiscalHoje(pre){
+  const h = hojeStr(); FIS.dia ||= h;
+  const d = FIS.dia, c = $('#fc');
+  if (!pre) c.innerHTML = '<div class="card"><p class="carregando">Carregando…</p></div>';
+  const data = pre && d === h ? pre : await rpcF('fiscal_dados', {p_de: d, p_ate: d});
+  FIS.eu = data.eu; if (d === h || !FIS.funcs) FIS.funcs = data.funcs;
+  if (!$('#fc') || FIS.aba !== 'hoje' || FIS.dia !== d) return;
+  montaFeriados(data.feriados);
+  const peds = data.pedidos || [];
+  const af = afPorFunc(data.afast), ehHoje = d === h;
+  const titulo = ehHoje ? 'Hoje' : new Date(d + 'T12:00:00Z').toLocaleDateString('pt-BR', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC'}).replace(/^./, m => m.toUpperCase());
+  const cards = data.funcs.map(f => {
+    const b = data.batidas.filter(x => x.funcionario_id === f.id), a = data.ajustes.filter(x => x.funcionario_id === f.id), x = af(f.id, d);
+    const r = calcDia(f, d, b, a, h, x), st = statusDia(f, b, x, ehHoje, d);
+    return `<article class="card fcard"><div class="fhead">${avatar(f)}<div><h3>${esc(f.nome)}${f.id === FIS.eu?.id ? ' <small class="dica">(você)</small>' : ''}</h3><span class="st ${st[0]}">${st[1]}</span></div></div>
+      ${b.length ? `<ul class="hoje">${b.map((y, i) => `<li><span>${rotulo(i, f.almoco_min)}</span><b>${hora(y.momento)}${y.origem === 'manual' ? '*' : ''}</b></li>`).join('')}</ul>` : `<p class="vazio">${x ? (TIPOS_AF[x.tipo] || 'Afastado') : 'Nenhuma batida'}</p>`}
+      ${a.map(y => `<p class="ajl">${esc(y.motivo)} <b class="${clsSaldo(y.minutos)}">${fmtSaldo(y.minutos)}</b> <small>por ${esc(y.criado_por)}</small>${y.meu ? ` <button class="txt" data-desf="${y.id}">desfazer</button>` : ''}</p>`).join('')}
+      <p class="horas">Trabalhado: <b>${fmtHM(r.trab)}</b> de ${fmtHM(r.prev)} previstas</p>
+      <button class="pri largo" data-aj="${f.id}">Ajustar horas</button></article>`;
+  }).join('');
+  c.innerHTML = `${peds.length ? `<h2 class="titbranco">Pedidos para responder (${peds.length})</h2><div class="cards" style="margin-bottom:18px">${htmlPedidos(peds, id => data.funcs.find(f => f.id === id))}</div>` : ''}
+    ${FER[d] ? `<p style="text-align:center"><span class="chip ferc">${esc(ferLabel(FER[d]))}</span></p>` : ''}
+    <div class="dianav"><button class="sec" id="dA" aria-label="Dia anterior">‹</button><b>${titulo}</b><button class="sec" id="dP" aria-label="Próximo dia" ${ehHoje ? 'disabled' : ''}>›</button></div>
+    ${ehHoje ? '' : '<button class="txt voltarhoje" id="dH">Voltar para hoje</button>'}
+    <div class="cards">${cards || '<div class="card"><p>Nenhum funcionário ativo.</p></div>'}</div>`;
+  $('#dA').onclick = () => { FIS.dia = addDia(d, -1); fiscalAba(); };
+  $('#dP').onclick = () => { FIS.dia = addDia(d, 1); fiscalAba(); };
+  if ($('#dH')) $('#dH').onclick = () => { FIS.dia = h; fiscalAba(); };
+  c.querySelectorAll('[data-aj]').forEach(b => b.onclick = () => ajustarF(data.funcs.find(f => f.id === b.dataset.aj), d, () => fiscalAba()));
+  c.querySelectorAll('[data-desf]').forEach(b => b.onclick = () => desfazerF(b.dataset.desf, () => fiscalAba()));
+  c.querySelectorAll('[data-ped]').forEach(b => b.onclick = () => {
+    const p = peds.find(x => x.id == b.dataset.ped);
+    decidirPedido(p, data.funcs.find(f => f.id === p.funcionario_id),
+      async ({hora, minutos, rp}) => { await rpcF('fiscal_decidir', {p_id: p.id, p_aprovar: true, p_minutos: minutos ?? null, p_hora: hora || null, p_resposta: rp || null}); fiscalAba(); },
+      async rp => { await rpcF('fiscal_decidir', {p_id: p.id, p_aprovar: false, p_resposta: rp || null}); fiscalAba(); });
+  });
+  if (ehHoje) timers.push(setTimeout(() => { if (FIS.aba === 'hoje' && FIS.dia === d && !document.querySelector('.modal')) fiscalAba(); }, 60000));
+}
+async function fiscalHist(){
+  const c = $('#fc');
+  if (!FIS.funcs) { const d = await rpcF('fiscal_dados', {p_de: hojeStr(), p_ate: hojeStr()}); FIS.funcs = d.funcs; FIS.eu = d.eu; }
+  if (!FIS.fid) {
+    const jr = janelaRelatorio();
+    c.innerHTML = `${jr ? `<div class="card" style="max-width:640px;margin:0 auto 14px;text-align:center"><b>Fechamento de ${nomeMesDe(jr)}</b><p class="dica" style="margin:4px 0 10px">O relatório de horas do mês já pode ser impresso.</p><button class="pri largo" id="frel">Imprimir relatório de horas</button></div>` : ''}<h2 class="titbranco">De quem você quer ver o histórico?</h2><div class="pessoas">${FIS.funcs.map(f => `<button class="card pessoa" data-p="${f.id}">${avatar(f, 'g')}<b>${esc(f.nome)}</b><small>${esc(f.cargo || '')}</small></button>`).join('')}</div>`;
+    c.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { FIS.fid = b.dataset.p; FIS.mes = hojeStr().slice(0, 7); fiscalAba(); });
+    if ($('#frel')) $('#frel').onclick = () => modalRelatorio(FIS.funcs, '', jr, carregaFiscal, 'Fiscal ' + (FIS.eu?.nome || ''), jr);
+    return;
+  }
+  c.innerHTML = '<div class="card"><p class="carregando">Calculando…</p></div>';
+  const fid = FIS.fid, mes = FIS.mes ||= hojeStr().slice(0, 7);
+  const data = await rpcF('fiscal_dados', {p_de: '2000-01-01', p_ate: addDia(hojeStr(), 31), p_func: fid});
+  if (!$('#fc') || FIS.aba !== 'hist' || FIS.fid !== fid) return;
+  montaFeriados(data.feriados);
+  const f = data.funcs[0];
+  if (!f) { FIS.fid = null; return fiscalHist(); }
+  const R = resumo(f, data.batidas, data.ajustes, data.afast, mes);
+  c.innerHTML = `<div class="card" style="max-width:640px;margin:0 auto"><div class="fhead">${avatar(f, 'g')}<div><h2 style="margin:0">${esc(f.nome)}</h2><button class="txt" id="troca">Trocar funcionário</button></div></div>
+    ${htmlBanco(f, R, mes, {autor: true, desfazer: true})}
+    <p class="dica">* batida lançada pelo gestor.</p>
+    <button class="pri largo" id="ajh">Ajustar horas de ${esc(f.nome.split(' ')[0])}</button>
+    ${janelaRelatorio() ? `<button class="sec largo" id="frel2">Imprimir relatório de ${nomeMesDe(janelaRelatorio())}</button>` : ''}</div>`;
+  $('#troca').onclick = () => { FIS.fid = null; fiscalAba(); };
+  $('#ajh').onclick = () => ajustarF(f, hojeStr(), () => fiscalAba());
+  if ($('#frel2')) $('#frel2').onclick = () => modalRelatorio(FIS.funcs, f.id, janelaRelatorio(), carregaFiscal, 'Fiscal ' + (FIS.eu?.nome || ''), janelaRelatorio());
+  ligaMes(mes, m => { FIS.mes = m; fiscalAba(); });
+  c.querySelectorAll('[data-desf]').forEach(b => b.onclick = () => desfazerF(b.dataset.desf, () => fiscalAba()));
+}
+function ajustarF(f, dia, depois){
+  if (!f) return;
+  const fm = modal('Ajustar horas', `<div class="fhead">${avatar(f)}<b style="font-size:18px">${esc(f.nome)}</b></div>
+    <div class="seg"><label><input type="radio" name="op" value="1" checked><span>+ Adicionar horas</span></label><label><input type="radio" name="op" value="-1"><span>− Retirar horas</span></label></div>
+    <label>Quantas horas?</label>
+    <div class="chips">${['0:15', '0:30', '1:00', '2:00', '4:00', '8:00'].map(v => `<button type="button" class="chip" data-h="${v}">${v}</button>`).join('')}</div>
+    <input name="h" inputmode="decimal" placeholder="Ou digite, ex.: 1:30" required aria-label="Horas">
+    <label>Qual dia?<input type="date" name="d" value="${dia}" required></label>
+    <label>Motivo</label>
+    <div class="chips">${['Hora extra', 'Saiu mais cedo', 'Chegou atrasado', 'Saída autorizada', 'Compensação de horas'].map(v => `<button type="button" class="chip" data-m="${v}">${v}</button>`).join('')}</div>
+    <input name="m" placeholder="Toque num motivo acima ou escreva" required maxlength="200" aria-label="Motivo">
+    <p class="resumo-aj" id="ra"></p>`,
+    async fm => {
+      const min = Math.abs(parseHM(fm.h.value)) * +fm.querySelector('[name=op]:checked').value;
+      if (!min) throw new Error('Informe quantas horas.');
+      if (!fm.m.value.trim()) throw new Error('Escolha ou escreva o motivo.');
+      await rpcF('fiscal_ajustar', {p_func: f.id, p_data: fm.d.value, p_minutos: min, p_motivo: fm.m.value.trim()});
+      depois();
+    }, {ok: 'Confirmar'});
+  const upd = () => {
+    const min = Math.abs(parseHM(fm.h.value)), op = +fm.querySelector('[name=op]:checked').value;
+    fm.querySelector('#ra').textContent = min ? `Vai ${op > 0 ? 'ADICIONAR' : 'RETIRAR'} ${fmtHM(min)} ${op > 0 ? 'para' : 'de'} ${f.nome.split(' ')[0]} no dia ${dataBR(fm.d.value || dia)}.` : '';
+  };
+  fm.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { fm.h.value = b.dataset.h; upd(); });
+  fm.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { fm.m.value = b.dataset.m; upd(); });
+  fm.addEventListener('input', upd); fm.addEventListener('change', upd); upd();
+}
+// =====================================================================
+//  RELATÓRIO DE HORAS (imprimir / salvar PDF)
+// =====================================================================
+// Fiscal só imprime no fechamento: dos 3 últimos dias do mês até o dia 10 do mês seguinte.
+function janelaRelatorio(){
+  const h = hojeStr(), mes = h.slice(0, 7), dia = +h.slice(8);
+  const ult = new Date(Date.UTC(+mes.slice(0, 4), +mes.slice(5, 7), 0)).getUTCDate();
+  if (dia >= ult - 2) return mes;
+  if (dia <= 10) return mesMais(mes, -1);
+  return null;
+}
+const fimDoMes = mes => { const [a, m] = mes.split('-').map(Number); return `${mes}-${String(new Date(Date.UTC(a, m, 0)).getUTCDate()).padStart(2, '0')}`; };
+async function reduzImagem(file, max, q){
+  const url = URL.createObjectURL(file), img = new Image();
+  await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+  const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(url); return c.toDataURL('image/jpeg', q);
+}
+let pdfjsP = null;
+function carregaPdfJs(){
+  return pdfjsP ||= new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(window.pdfjsLib); };
+    s.onerror = () => { pdfjsP = null; no(new Error('Não consegui carregar o leitor de PDF')); };
+    document.head.append(s);
+  });
+}
+async function pdfParaImagem(src){
+  const lib = await carregaPdfJs(), doc = await lib.getDocument(src).promise, pg = await doc.getPage(1);
+  const v = pg.getViewport({scale: 1}), vp = pg.getViewport({scale: Math.min(2.5, 1700 / Math.max(v.width, v.height))});
+  const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  await pg.render({canvasContext: x, viewport: vp}).promise;
+  return c.toDataURL('image/jpeg', 0.8);
+}
+async function carregaFiscal(id, mes){
+  const d = await rpcF('fiscal_dados', {p_de: '2000-01-01', p_ate: fimDoMes(mes), p_func: id, p_anexos: true});
+  montaFeriados(d.feriados);
+  return {f: d.funcs[0], bs: d.batidas, aj: d.ajustes, af: d.afast};
+}
+async function carregaGestor(id){
+  const [bs, aj, af] = await Promise.all([todos('batidas', 'id,momento,origem,motivo', id), todos('ajustes', 'id,data,minutos,motivo,criado_por', id), todos('afastamentos', '*', id)]);
+  for (const x of af) {   // anexos em PDF enviados antes: gera a cópia agora e guarda para o fiscal também
+    if (x.anexo && !x.anexo_preview && /\.pdf$/i.test(x.anexo)) {
+      try {
+        const s = await sb.storage.from('atestados').createSignedUrl(x.anexo, 600);
+        if (s.data) { x.anexo_preview = await pdfParaImagem(s.data.signedUrl); await sb.from('afastamentos').update({anexo_preview: x.anexo_preview}).eq('id', x.id); }
+      } catch {}
+    }
+  }
+  return {f: G.func.find(x => x.id === id), bs, aj, af: af.map(x => ({...x, img: x.anexo_preview, tem_anexo: !!x.anexo}))};
+}
+function modalRelatorio(funcs, fidPadrao, mesPadrao, carregar, quem, mesFixo){
+  const padrao = mesFixo || mesPadrao || (+hojeStr().slice(8) <= 5 ? mesMais(hojeStr().slice(0, 7), -1) : hojeStr().slice(0, 7));
+  modal('Relatório de horas', `<label>Funcionário<select name="f"><option value="">Todos (um por página)</option>${funcs.map(f => `<option value="${f.id}" ${f.id === fidPadrao ? 'selected' : ''}>${esc(f.nome)}</option>`).join('')}</select></label>
+    <label>Mês<input type="month" name="m" value="${padrao}" max="${hojeStr().slice(0, 7)}" required ${mesFixo ? 'readonly' : ''}></label>
+    <p class="dica">Sai com as batidas de cada dia, os ajustes com motivo e quem fez, férias, folgas e atestados, as fotos dos atestados e espaço para assinatura.${mesFixo ? ' Você pode imprimir o relatório no fechamento do mês.' : ''}</p>`,
+    async fm => {
+      const mes = mesFixo || fm.m.value; if (!mes) throw new Error('Escolha o mês.');
+      const ids = fm.f.value ? [fm.f.value] : funcs.map(f => f.id), pags = [];
+      const bt = fm.querySelector('.acoes button:last-child');
+      for (let i = 0; i < ids.length; i++) {
+        bt.textContent = `Gerando ${i + 1} de ${ids.length}…`;
+        const d = await carregar(ids[i], mes);
+        if (d.f) pags.push(htmlRelatorio(d, mes, quem));
+      }
+      abrirRelatorio(pags.join(''), mes);
+    }, {ok: 'Gerar relatório'});
+}
+function htmlRelatorio(d, mes, quem){
+  const f = d.f, hoje = hojeStr(), porDia = {}, ajDia = {}, af = afDe(d.af);
+  d.bs.slice().sort((a, b) => new Date(a.momento) - new Date(b.momento)).forEach(b => (porDia[diaDe(b.momento)] ||= []).push(b));
+  d.aj.forEach(a => (ajDia[a.data] ||= []).push(a));
+  const fim = fimDoMes(mes), ate = fim < hoje ? fim : hoje, ini = `${mes}-01`;
+  let banco = f.saldo_inicial_min || 0;
+  const prim = [f.inicio, ...Object.keys(porDia), ...Object.keys(ajDia)].sort()[0];
+  for (let x = prim; x <= ate; x = addDia(x, 1)) banco += calcDia(f, x, porDia[x] || [], ajDia[x] || [], hoje, af(x)).saldo;
+  const rot = f.almoco_min > 0 ? ['Entrada', 'Saída almoço', 'Volta', 'Saída'] : ['Entrada', 'Saída', 'Entrada', 'Saída'];
+  const t = {trab: 0, prev: 0, saldo: 0, faltas: 0, afd: 0};
+  const linhas = [];
+  for (let x = ini; x <= fim; x = addDia(x, 1)) {
+    const b = porDia[x] || [], a = ajDia[x] || [], r = calcDia(f, x, b, a, hoje, af(x));
+    if (r.antes) continue;
+    const falta = !b.length && !r.af && r.prev && x < hoje && !a.length && r.fer?.decisao !== 'banco';
+    if (!r.futuro) { t.trab += r.trab; t.prev += r.prev; t.saldo += r.saldo; if (falta) t.faltas++; if (r.af) t.afd++; }
+    const obs = [r.af ? (TIPOS_AF[r.af.tipo] || 'Afastado') : '', r.fer && !r.af ? ferLabel(r.fer) : '', falta ? 'Falta' : '', r.aberto && x < hoje ? 'Batida faltando' : '',
+      b.length > 4 ? 'Extras: ' + b.slice(4).map(y => hora(y.momento)).join(' ') : '',
+      ...a.map(y => `${y.motivo} ${fmtSaldo(y.minutos)}${y.criado_por && y.criado_por !== 'gestor' ? ' (' + y.criado_por + ')' : ''}`)].filter(Boolean);
+    const cel = i => b[i] ? hora(b[i].momento) + (b[i].origem === 'manual' ? '*' : '') : '';
+    linhas.push(`<tr class="${[0, 6].includes(dow(x)) ? 'fds' : ''}"><td>${x.slice(8)}/${x.slice(5, 7)} ${DIAS[dow(x)]}</td><td>${cel(0)}</td><td>${cel(1)}</td><td>${cel(2)}</td><td>${cel(3)}</td>
+      <td>${r.futuro ? '' : (b.length ? fmtHM(r.trab) : '')}</td><td>${r.prev ? fmtHM(r.prev) : ''}</td><td class="${clsSaldo(r.saldo)}">${!r.futuro && r.conta && (r.saldo || b.length || r.prev) ? fmtSaldo(r.saldo) : ''}</td><td>${esc(obs.join(' · '))}</td></tr>`);
+  }
+  const ajs = d.aj.filter(a => a.data >= ini && a.data <= fim).sort((a, b) => a.data < b.data ? -1 : 1);
+  const afs = d.af.filter(a => a.inicio <= fim && a.fim >= ini);
+  const imgs = afs.filter(a => typeof a.img === 'string' && a.img.startsWith('data:image/'));
+  const logo = logoOk() ? `<img src="${esc(VIS.logo)}" alt="">` : '';
+  const agora = new Date();
+  return `<section class="pag">
+    <header class="rh"><div class="rl">${logo}<div><b>${esc(VIS.empresa || 'Empresa')}</b><small>Relatório de horas</small></div></div><div class="rm">${nomeMesDe(mes)}</div></header>
+    <div class="rp">${avatar(f)}<div><h2>${esc(f.nome)}</h2><p>${esc(f.cargo || 'Funcionário')} · Jornada semanal ${fmtHM(f.jornada.reduce((s, x) => s + x, 0))} · Almoço ${f.almoco_min} min · Tolerância ${f.tolerancia_min} min/dia</p></div></div>
+    <div class="rk"><div><small>Trabalhado no mês</small><strong>${fmtHM(t.trab)}</strong></div><div><small>Previsto no mês</small><strong>${fmtHM(t.prev)}</strong></div>
+      <div><small>Saldo do mês</small><strong class="${clsSaldo(t.saldo)}">${fmtSaldo(t.saldo)}</strong><small>${t.faltas} falta${t.faltas === 1 ? '' : 's'} · ${t.afd} dia${t.afd === 1 ? '' : 's'} afastado</small></div>
+      <div class="bk"><small>Banco de horas em ${dataBR(ate).slice(0, 5)}</small><strong>${fmtSaldo(banco)}</strong></div></div>
+    <table class="rt rt-mes"><thead><tr><th>Dia</th>${rot.map(x => `<th>${x}</th>`).join('')}<th>Trab.</th><th>Prev.</th><th>Saldo</th><th>Observações</th></tr></thead><tbody>${linhas.join('')}</tbody></table>
+    <div class="ass"><div>${esc(f.nome)}</div><div>Responsável</div></div>
+    <div class="rf"><span>Emitido em ${agora.toLocaleDateString('pt-BR', {timeZone: TZ})} às ${hora(agora)} · ${esc(quem)}</span><span>* batida lançada manualmente${ajs.length || afs.length ? ' · ajustes e afastamentos na folha seguinte' : ''}</span></div>
+  </section>
+  ${ajs.length || afs.length ? `<section class="pag">
+    <header class="rh"><div class="rl">${logo}<div><b>${esc(VIS.empresa || 'Empresa')}</b><small>Relatório de horas · detalhes</small></div></div><div class="rm">${nomeMesDe(mes)}</div></header>
+    <div class="anx-info"><span><b>${esc(f.nome)}</b> · ${esc(f.cargo || 'Funcionário')}</span><span>Saldo do mês ${fmtSaldo(t.saldo)} · Banco ${fmtSaldo(banco)}</span></div>
+    <div class="rs">
+    ${ajs.length ? `<h3>Ajustes de horas no mês</h3><table class="rt"><thead><tr><th>Dia</th><th>Horas</th><th>Motivo</th><th>Feito por</th></tr></thead><tbody>${ajs.map(a => `<tr><td>${dataBR(a.data)}</td><td class="${clsSaldo(a.minutos)}">${fmtSaldo(a.minutos)}</td><td>${esc(a.motivo)}</td><td>${esc(!a.criado_por || a.criado_por === 'gestor' ? 'Administração' : a.criado_por)}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${afs.length ? `<h3>Férias, folgas e atestados</h3><table class="rt"><thead><tr><th>Tipo</th><th>Período</th><th>Observação</th><th>Anexo</th></tr></thead><tbody>${afs.map(a => `<tr><td>${TIPOS_AF[a.tipo] || a.tipo}</td><td>${dataBR(a.inicio)}${a.fim !== a.inicio ? ' a ' + dataBR(a.fim) : ''}</td><td>${esc(a.obs || '')}</td><td>${a.img ? 'Cópia nas folhas seguintes' : a.tem_anexo ? 'Arquivado no sistema' : '—'}</td></tr>`).join('')}</tbody></table>` : ''}
+    </div>
+    <div class="ass"><div>${esc(f.nome)}</div><div>Responsável</div></div>
+    <div class="rf"><span>Emitido em ${agora.toLocaleDateString('pt-BR', {timeZone: TZ})} às ${hora(agora)} · ${esc(quem)}</span><span>Folha 2</span></div>
+  </section>` : ''}
+  ${imgs.map((a, i) => `<section class="pag pag-anx">
+    <header class="rh"><div class="rl">${logo}<div><b>${esc(VIS.empresa || 'Empresa')}</b><small>Cópia de ${(TIPOS_AF[a.tipo] || 'anexo').toLowerCase()}</small></div></div><div class="rm">${nomeMesDe(mes)}</div></header>
+    <div class="anx-info"><span><b>${esc(f.nome)}</b> · ${esc(f.cargo || 'Funcionário')}</span><span>${TIPOS_AF[a.tipo] || 'Afastamento'} · ${dataBR(a.inicio)}${a.fim !== a.inicio ? ' a ' + dataBR(a.fim) : ''}${a.obs ? ' · ' + esc(a.obs) : ''}${imgs.length > 1 ? ` · ${i + 1} de ${imgs.length}` : ''}</span></div>
+    <div class="anx-img"><img src="${esc(a.img)}" alt="Cópia do atestado"></div>
+    <div class="rf"><span>Cópia anexada ao relatório de horas · emitido em ${agora.toLocaleDateString('pt-BR', {timeZone: TZ})}</span><span>${esc(quem)}</span></div>
+  </section>`).join('')}`;
+}
+function abrirRelatorio(html, mes){
+  document.querySelector('#rel')?.remove();
+  const d = document.createElement('div');
+  d.id = 'rel';
+  const rc = corPessoal() || VIS.cor; d.style.setProperty('--rc', corOk(rc) ? rc : '#7a1f3d');
+  d.innerHTML = `<div class="rel-acoes"><button class="pri" id="rimp">Imprimir ou salvar PDF</button><button class="sec" id="rfec">Fechar</button><span class="dica">No celular: Imprimir › Salvar como PDF.</span></div>${html || '<div class="pag"><p>Nada para mostrar.</p></div>'}`;
+  document.body.append(d); document.body.classList.add('imprimindo');
+  const tt = document.title; document.title = `Relatório de horas ${nomeMesDe(mes)}`;
+  const fechar = () => { d.remove(); document.body.classList.remove('imprimindo'); document.title = tt; };
+  d.querySelector('#rimp').onclick = () => window.print();
+  d.querySelector('#rfec').onclick = fechar;
+  timers.push({sai: fechar});
+}
+function desfazerF(id, depois){
+  modal('Desfazer ajuste?', '<p>O ajuste que você fez será apagado. O gestor fica sabendo.</p>',
+    async () => { await rpcF('fiscal_desfazer', {p_ajuste: +id}); depois(); }, {ok: 'Desfazer', classe: 'perigo'});
 }
 
 // ---------- ABA: EMPRESA E APARÊNCIA ----------
@@ -734,21 +1447,23 @@ async function abaEmp(){
     <p class="dica">Usado para quem tem "só pode bater no local". Abra esta tela <b>dentro da empresa</b> e toque em usar minha localização.</p>
     <div class="grid2"><label>Latitude<input name="lat" value="${cfg.lat ?? ''}" inputmode="decimal"></label><label>Longitude<input name="lng" value="${cfg.lng ?? ''}" inputmode="decimal"></label></div>
     <label>Raio permitido (metros)<input name="raio" type="number" min="30" max="5000" value="${cfg.raio_m}"></label>
-    <div class="acoes"><button type="button" class="sec" id="gps">Usar minha localização atual</button><button class="pri">Salvar</button></div>
+    <div class="acoes"><button type="button" class="sec" id="tst">Testar minha distância</button><button type="button" class="sec" id="gps">Usar minha localização atual</button><button class="pri">Salvar</button></div>
     <p class="msg" id="cm"></p></form>
   <form class="card" id="ap"><h2>Aparência</h2>
     <label>Logo da empresa (PNG com fundo transparente, ou JPG/SVG)</label>
     <div class="prevlogo" id="pl"></div>
     <div class="acoes" style="justify-content:flex-start;margin-top:0"><label class="sec" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:12px;margin:0;cursor:pointer">Escolher logo<input type="file" id="lf2" accept="image/*" hidden></label><button type="button" class="txt" id="rl">Remover logo</button></div>
     <label class="chk" style="justify-content:flex-start"><input type="checkbox" id="lfu"> Colocar fundo branco atrás do logo (use se o logo for escuro)</label>
-    <label style="margin-top:18px">Cor da empresa</label>
+    <label style="margin-top:18px">Cor padrão da empresa</label>
     <div class="cores" id="cores">${CORES.map(([n, c]) => `<label><input type="radio" name="cor" value="${c}"><span style="background:${c}"></span>${n}</label>`).join('')}
       <label><input type="color" id="corx" aria-label="Outra cor">Outra</label></div>
     <label>Tema deste aparelho<select id="selTema"><option value="auto">Automático (segue o celular/PC)</option><option value="claro">Claro</option><option value="escuro">Escuro</option></select></label>
-    <p class="dica">Logo e cor valem para todos os aparelhos. O tema claro/escuro é de cada aparelho (também muda no botão do topo).</p>
+    <p class="dica">Logo e cor padrão valem para todos os aparelhos. Cada pessoa pode trocar a própria cor no botão de paleta do topo, e o tema claro/escuro no botão ao lado.${corPessoal() ? ' <b>Neste aparelho você escolheu uma cor pessoal, por isso a prévia pode não mudar.</b>' : ''}</p>
     <div class="acoes"><button class="pri">Salvar aparência</button></div><p class="msg" id="am"></p></form>
-  <div class="card"><h2>Link da tela de ponto</h2><p><code>${esc(link)}</code></p>
-    <div class="acoes" style="justify-content:flex-start"><button class="sec" id="cp">Copiar link</button></div>
+  <div class="card"><h2>Links</h2><p><b>Tela de ponto (todos):</b><br><code>${esc(link)}</code></p>
+    <div class="acoes" style="justify-content:flex-start"><button class="sec" id="cp">Copiar link do ponto</button></div>
+    <p style="margin-top:16px"><b>App do fiscal de horas:</b><br><code>${esc(link)}#fiscal</code></p>
+    <div class="acoes" style="justify-content:flex-start"><button class="sec" id="cpf">Copiar link do fiscal</button></div>
     <p class="dica">No celular: abra o link no Chrome › menu ⋮ › <b>Adicionar à tela inicial</b> (iPhone: Safari › Compartilhar › Adicionar à Tela de Início). No PC: abra no Chrome e clique no ícone de instalar na barra de endereço.</p>
     <p class="dica">Celular pessoal: marque "Lembrar neste aparelho" e depois "Bater automaticamente ao abrir". PC compartilhado: deixe sem lembrar, cada um digita o PIN.</p></div></div>`;
   // aparência
@@ -784,9 +1499,20 @@ async function abaEmp(){
   $('#gps').onclick = async () => {
     $('#cm').textContent = 'Pegando localização…';
     const p = await pegaLocal();
-    if (!p) { $('#cm').textContent = 'Não foi possível pegar a localização. Permita o acesso ao local no navegador.'; return; }
+    if (!p) { $('#cm').textContent = erroLocal; return; }
     f.lat.value = p.latitude.toFixed(6); f.lng.value = p.longitude.toFixed(6);
-    $('#cm').textContent = `Localização capturada (precisão ~${Math.round(p.accuracy)} m). Clique em Salvar.`;
+    $('#cm').textContent = `Localização capturada (precisão de ~${Math.round(p.accuracy)} m). Clique em Salvar.${p.accuracy > 150 ? ' A precisão está baixa: se puder, faça isso pelo celular, com o GPS ligado, dentro da empresa.' : ''}`;
+  };
+  $('#tst').onclick = async () => {
+    const la = Number(String(f.lat.value).replace(',', '.')), lo = Number(String(f.lng.value).replace(',', '.'));
+    if (!f.lat.value || !f.lng.value) { $('#cm').textContent = 'Salve primeiro o local da empresa.'; return; }
+    $('#cm').textContent = 'Medindo…';
+    const p = await pegaLocal();
+    if (!p) { $('#cm').textContent = erroLocal; return; }
+    const R = 6371000, rad = x => x * Math.PI / 180, dLa = rad(p.latitude - la), dLo = rad(p.longitude - lo);
+    const d = Math.round(2 * R * Math.asin(Math.sqrt(Math.sin(dLa / 2) ** 2 + Math.cos(rad(la)) * Math.cos(rad(p.latitude)) * Math.sin(dLo / 2) ** 2)));
+    const raio = +f.raio.value || 150, ef = d - Math.min(p.accuracy, 300);
+    $('#cm').textContent = `Você está a ${d} m do local salvo (margem do GPS: ~${Math.round(p.accuracy)} m). ${ef <= raio ? 'Daqui o ponto seria ACEITO.' : `Daqui o ponto seria RECUSADO: aumente o raio para pelo menos ${Math.ceil((ef + 30) / 10) * 10} m, ou salve de novo o local estando na empresa.`}`;
   };
   f.onsubmit = async e => {
     e.preventDefault();
@@ -797,6 +1523,7 @@ async function abaEmp(){
     } catch (x) { $('#cm').textContent = 'Erro: ' + x.message; }
   };
   $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(link); $('#cp').textContent = 'Copiado'; } catch { $('#cp').textContent = 'Copie o link acima'; } };
+  $('#cpf').onclick = async () => { try { await navigator.clipboard.writeText(link + '#fiscal'); $('#cpf').textContent = 'Copiado'; } catch { $('#cpf').textContent = 'Copie o link acima'; } };
 }
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
