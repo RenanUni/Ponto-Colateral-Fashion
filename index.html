@@ -183,6 +183,37 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--c
 .fotobtn{position:relative;background:none;padding:0;min-height:0;border-radius:50%}
 .fotolapis{position:absolute;right:0;bottom:0;width:28px;height:28px;border-radius:50%;background:var(--cor);color:var(--sobre);display:grid;place-items:center;font-size:15px;border:2px solid var(--card)}
 </style>
+<style>
+/* calendário de feriados */
+.ferhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ferhead .pri{flex:none;white-space:nowrap}
+.calnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.calnav b{font:700 22px "Inter Tight",sans-serif;min-width:9.5em;text-align:center}
+.calnav button.sec{width:48px;padding:0;font-size:24px}.calnav select{width:auto}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .sem{font-size:12px;color:var(--sub);text-align:center;font-weight:700;padding:4px 0}
+.cal .dia{min-height:104px;background:var(--card);border:1px solid var(--linha);border-radius:12px;padding:7px 8px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;gap:4px;color:var(--ink);font:inherit;box-shadow:none}
+.cal .dia:hover{border-color:var(--cor)}
+.cal .dia.fds{background:color-mix(in srgb,var(--card) 82%,var(--bg))}
+.cal .dia.hj{outline:2px solid var(--cor);outline-offset:-2px}
+.cal .dia.temfer{background:color-mix(in srgb,#d98a00 9%,var(--card));border-color:color-mix(in srgb,#d98a00 40%,var(--linha))}
+.cal .num{font-weight:700;font-size:15px}
+.cal .fnome{font-size:12px;line-height:1.25;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fdec{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;align-self:flex-start;font-style:normal}
+.dec-folga{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.dec-meio{background:color-mix(in srgb,var(--amar) 20%,transparent);color:var(--amar)}
+.dec-banco{background:color-mix(in srgb,var(--coral) 16%,transparent);color:var(--coral)}
+.dec-normal{background:color-mix(in srgb,var(--sub) 16%,transparent);color:var(--sub)}
+.dec-pendente{background:transparent;color:#c27400;box-shadow:inset 0 0 0 1.5px #d98a00}
+.legenda{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media(max-width:600px){
+  .ferhead .pri{width:100%}
+  .calnav b{font-size:18px;min-width:0;flex:1}
+  .cal{gap:3px}.cal .dia{min-height:66px;padding:4px 4px;border-radius:9px}
+  .cal .num{font-size:13px}.cal .fnome{font-size:9.5px;-webkit-line-clamp:3}.cal .dia .fdec{display:none}
+  .cal .sem{font-size:11px}
+}
+</style>
 <div id="app"><p class="wrap carregando">Carregando…</p></div>
 
 <style>
@@ -1128,38 +1159,62 @@ async function abaPed(){
   });
 }
 
-// ---------- ABA: FERIADOS ----------
+// ---------- ABA: FERIADOS (calendário) ----------
+const DEC_CURTO = {folga: 'Folga', meio: 'Meio período', banco: 'Desconta banco', normal: 'Dia normal', pendente: 'A decidir'};
 async function abaFer(){
   const c = $('#cont');
   await carregaFer();
-  G.ano ||= +hojeStr().slice(0, 4);
-  const ano = G.ano, lista = Object.values(FER).filter(x => x.data.startsWith(ano + '-')).sort((a, b) => a.data < b.data ? -1 : 1);
-  const pend = lista.filter(x => x.decisao === 'pendente' && x.data >= hojeStr()).length;
-  c.innerHTML = `<h2>Feriados e folgas da empresa</h2>
-    <p class="dica">Os feriados nacionais, de São Paulo (estado) e da capital já entram sozinhos. Para cada dia, escolha como fica: <b>Folga abonada</b> (dia zerado; quem trabalhar ganha as horas no banco), <b>Meio período</b>, <b>Folga pelo banco</b> (desconta do banco), <b>Dia normal</b>. Pontos facultativos (Carnaval, vésperas) vêm como "A decidir" e contam como dia normal até você escolher.</p>
-    <div class="feranos"><button class="sec" id="fa" aria-label="Ano anterior">‹</button><b style="font-size:20px">${ano}</b><button class="sec" id="fp" aria-label="Próximo ano">›</button>
-      <span style="flex:1"></span><button class="pri" id="fnovo">+ Emenda ou folga da empresa</button></div>
-    ${pend ? `<p class="aviso-func" style="margin:0 0 12px">${pend} dia${pend > 1 ? 's' : ''} ainda a decidir.</p>` : ''}
-    <div class="scroll"><table class="stack ferlist"><thead><tr><th>Data</th><th>Nome</th><th>Tipo</th><th>Como fica</th><th></th></tr></thead><tbody>
-    ${lista.map(x => `<tr><td>${DIAS[dow(x.data)]} ${dataBR(x.data)}</td><td><b>${esc(x.nome)}</b></td><td>${TIPOS_FER[x.tipo] || x.tipo}</td>
-      <td><select data-fd="${x.data}" aria-label="Como fica ${esc(x.nome)}">${Object.entries(DECISOES).map(([k, t]) => `<option value="${k}" ${x.decisao === k ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
-      <td>${x.auto ? (FER_DB.some(r => r.data === x.data) ? `<button class="txt" data-fr="${x.data}">voltar ao padrão</button>` : '') : `<button class="txt" data-fx="${x.data}">excluir</button>`}</td></tr>`).join('')}
-    </tbody></table></div>`;
-  $('#fa').onclick = () => { G.ano--; abaFer(); };
-  $('#fp').onclick = () => { G.ano++; abaFer(); };
-  c.querySelectorAll('[data-fd]').forEach(s => s.onchange = async () => {
-    const x = FER[s.dataset.fd];
-    try { chk(await sb.from('feriados').upsert({data: x.data, nome: x.nome, tipo: x.tipo, decisao: s.value})); await abaFer(); }
-    catch (e) { alert0(e.message); }
-  });
-  c.querySelectorAll('[data-fr]').forEach(b => b.onclick = async () => { chk(await sb.from('feriados').delete().eq('data', b.dataset.fr)); abaFer(); });
-  c.querySelectorAll('[data-fx]').forEach(b => b.onclick = () => modal('Excluir este dia?', `<p>${dataBR(b.dataset.fx)} · ${esc(FER[b.dataset.fx]?.nome || '')}</p>`,
-    async () => { chk(await sb.from('feriados').delete().eq('data', b.dataset.fx)); abaFer(); }, {ok: 'Excluir', classe: 'perigo'}));
-  $('#fnovo').onclick = () => modal('Emenda ou folga da empresa', `<div class="grid2"><label>Dia<input type="date" name="d" required></label>
+  if (!$('#cont') || G.aba !== 'fer') return;
+  const hj = hojeStr();
+  G.ferMes ||= hj.slice(0, 7);
+  const mes = G.ferMes, [y, m] = mes.split('-').map(Number);
+  if (y < 2024 || y > +hj.slice(0, 4) + 1) { G.ferMes = hj.slice(0, 7); return abaFer(); }
+  const ini0 = dow(`${mes}-01`), ult = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const doMes = Object.values(FER).filter(x => x.data.startsWith(mes + '-')).sort((a, b) => a.data < b.data ? -1 : 1);
+  const pendAno = Object.values(FER).filter(x => x.data.startsWith(y + '-') && x.decisao === 'pendente' && x.data >= hj).length;
+  const anos = []; for (let a = 2024; a <= +hj.slice(0, 4) + 1; a++) anos.push(a);
+  let cel = DIAS.map(d => `<div class="sem">${d}</div>`).join('');
+  for (let i = 0; i < ini0; i++) cel += '<div></div>';
+  for (let d = 1; d <= ult; d++) {
+    const ds = `${mes}-${String(d).padStart(2, '0')}`, x = FER[ds], w = dow(ds);
+    cel += `<button type="button" class="dia${[0, 6].includes(w) ? ' fds' : ''}${ds === hj ? ' hj' : ''}${x ? ' temfer' : ''}" data-dia="${ds}" aria-label="${d} de ${nomeMesDe(mes)}${x ? ': ' + esc(x.nome) : ''}">
+      <span class="num">${d}</span>${x ? `<span class="fnome">${esc(x.nome)}</span><span class="fdec dec-${x.decisao}">${DEC_CURTO[x.decisao] || ''}</span>` : ''}</button>`;
+  }
+  c.innerHTML = `<div class="ferhead"><h2 style="margin:0">Feriados e folgas</h2><button class="pri" id="fnovo">+ Emenda ou folga da empresa</button></div>
+    <div class="calnav"><button class="sec" id="cmA" aria-label="Mês anterior">‹</button><b>${nomeMesDe(mes)}</b><button class="sec" id="cmP" aria-label="Próximo mês">›</button>
+      <select id="cano" aria-label="Ano">${anos.map(a => `<option ${a === y ? 'selected' : ''}>${a}</option>`).join('')}</select>${mes !== hj.slice(0, 7) ? '<button class="txt" id="cHj">Voltar para hoje</button>' : ''}</div>
+    ${pendAno ? `<p class="aviso-func" style="margin:0 0 12px">${y}: ${pendAno} dia${pendAno > 1 ? 's' : ''} ainda a decidir.</p>` : ''}
+    <div class="cal">${cel}</div>
+    <div class="legenda">${Object.entries(DEC_CURTO).map(([k, t]) => `<span><i class="fdec dec-${k}">${t}</i></span>`).join('')}</div>
+    <div class="card" style="margin-top:16px"><h3>${doMes.length ? 'Neste mês' : 'Nenhum feriado neste mês'}</h3>${doMes.length ? `<ul class="afl">${doMes.map(x => `<li><span><b>${DIAS[dow(x.data)]} ${dataBR(x.data).slice(0, 5)}</b> · ${esc(x.nome)} <small class="dica">(${TIPOS_FER[x.tipo] || x.tipo})</small></span><span class="fdec dec-${x.decisao}">${DECISOES[x.decisao]}</span></li>`).join('')}</ul>` : '<p class="dica" style="margin:0">Toque num dia do calendário para lançar uma emenda ou folga da empresa.</p>'}</div>
+    <p class="dica">Toque num dia para mudar como ele fica. <b>Folga abonada</b>: dia zerado, e quem trabalhar ganha as horas no banco. <b>Meio período</b>: conta metade. <b>Desconta banco</b>: tira do banco de horas. <b>A decidir</b>: conta como dia normal até você escolher.</p>`;
+  const ir = mm => { G.ferMes = mm; abaFer(); };
+  $('#cmA').onclick = () => ir(mesMais(mes, -1));
+  $('#cmP').onclick = () => ir(mesMais(mes, 1));
+  $('#cano').onchange = e => ir(`${e.target.value}-${mes.slice(5)}`);
+  if ($('#cHj')) $('#cHj').onclick = () => ir(hj.slice(0, 7));
+  c.querySelectorAll('[data-dia]').forEach(b => b.onclick = () => editarDia(b.dataset.dia));
+  $('#fnovo').onclick = () => editarDia(null);
+}
+function editarDia(ds){
+  const x = ds && FER[ds];
+  if (x) {
+    const temOverride = FER_DB.some(r => r.data === ds);
+    const fm = modal(`${DIAS[dow(ds)]} ${dataBR(ds)}`, `<p><b>${esc(x.nome)}</b> · ${TIPOS_FER[x.tipo] || x.tipo}</p>
+      <label>Como fica<select name="dc">${Object.entries(DECISOES).map(([k, t]) => `<option value="${k}" ${x.decisao === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      ${!x.auto ? `<label>Nome<input name="n" value="${esc(x.nome)}" maxlength="60"></label>` : ''}
+      <div class="acoes" style="justify-content:flex-start">${x.auto ? (temOverride ? '<button type="button" class="txt" id="dpad">Voltar ao padrão</button>' : '') : '<button type="button" class="txt" id="dexc" style="color:var(--coral)">Excluir este dia</button>'}</div>`,
+      async fm => { chk(await sb.from('feriados').upsert({data: ds, nome: (fm.n?.value || x.nome).trim(), tipo: x.tipo, decisao: fm.dc.value})); abaFer(); });
+    const tira = async () => { chk(await sb.from('feriados').delete().eq('data', ds)); document.querySelectorAll('.modal').forEach(mm => mm.remove()); abaFer(); };
+    fm.querySelector('#dpad')?.addEventListener('click', () => tira().catch(e => alertaModal(fm, e.message)));
+    fm.querySelector('#dexc')?.addEventListener('click', () => tira().catch(e => alertaModal(fm, e.message)));
+    return;
+  }
+  modal('Emenda ou folga da empresa', `<div class="grid2"><label>Dia<input type="date" name="d" required value="${ds || ''}"></label>
       <label>Tipo<select name="t"><option value="emenda">Emenda de feriado</option><option value="empresa">Folga da empresa</option></select></label></div>
     <label>Nome<input name="n" required maxlength="60" placeholder="Ex.: Emenda de Corpus Christi"></label>
     <label>Como fica<select name="dc"><option value="folga">Folga abonada (a empresa dá, não desconta)</option><option value="banco">Folga pelo banco de horas (desconta)</option><option value="meio">Meio período</option></select></label>`,
-    async fm => { chk(await sb.from('feriados').upsert({data: fm.d.value, nome: fm.n.value.trim(), tipo: fm.t.value, decisao: fm.dc.value})); G.ano = +fm.d.value.slice(0, 4); abaFer(); });
+    async fm => { chk(await sb.from('feriados').upsert({data: fm.d.value, nome: fm.n.value.trim(), tipo: fm.t.value, decisao: fm.dc.value})); G.ferMes = fm.d.value.slice(0, 7); abaFer(); });
 }
 const alert0 = msg => modal('Aviso', `<p>${esc(msg)}</p>`, async () => {}, {ok: 'Ok'});
 

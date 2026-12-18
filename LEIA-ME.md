@@ -62,6 +62,7 @@ A URL termina em `.supabase.co`, sem o `/rest/v1/` do final. Como os dados ficam
 - Para salvar, toque em **Imprimir ou salvar PDF** e escolha "Salvar como PDF".
 
 ## Feriados (aba Feriados)
+- A aba mostra um calendário que abre no mês atual. Use as setas para trocar de mês e o seletor para trocar de ano. O nome do feriado aparece dentro do dia, e é só tocar no dia para mudar como ele fica.
 - Entram sozinhos os feriados nacionais, o de São Paulo (9 de julho) e os da capital (25 de janeiro e Corpus Christi).
 - Para cada dia, você escolhe como fica:
   - **Folga abonada:** o dia fica zerado, e quem trabalhar ganha as horas no banco.
