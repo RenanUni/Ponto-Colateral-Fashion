@@ -88,7 +88,7 @@ A URL termina em `.supabase.co`, sem o `/rest/v1/` do final. Como os dados ficam
 - Para trocar, suba os dois no GitHub com esses mesmos nomes.
 
 ## Foto e cor
-- **Foto:** em **Funcionários › Editar › Escolher foto**. Ela aparece no ponto, no painel e no app do fiscal.
+- **Foto:** o próprio funcionário pode trocar a dele: depois do PIN, é só tocar na foto (no lápis) e escolher outra. Você também pode trocar em **Funcionários › Editar › Escolher foto**. Ela aparece no ponto, no painel e no app do fiscal.
 - **Cor e tema:** cada pessoa escolhe a cor do app e o modo claro, escuro ou automático na **engrenagem** do topo. Vale só para o aparelho dela, e a cor da empresa continua sendo o padrão.
 
 ## Banco de horas do funcionário

@@ -179,6 +179,10 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--c
   .kpis strong{font-size:26px}
 }
 </style>
+<style>
+.fotobtn{position:relative;background:none;padding:0;min-height:0;border-radius:50%}
+.fotolapis{position:absolute;right:0;bottom:0;width:28px;height:28px;border-radius:50%;background:var(--cor);color:var(--sobre);display:grid;place-items:center;font-size:15px;border:2px solid var(--card)}
+</style>
 <div id="app"><p class="wrap carregando">Carregando…</p></div>
 
 <style>
@@ -486,7 +490,7 @@ async function identificar(pin, salvo, lembrar){
 function telaFunc(){
   const s = estado, prim = esc(s.nome.split(' ')[0]);
   const auto = s.salvo && LS.get('ponto_auto') === '1';
-  $('#cx').innerHTML = `<div class="saudacao">${avatar(s, 'g')}<h2 style="margin:0">Olá, ${prim}</h2></div>
+  $('#cx').innerHTML = `<div class="saudacao"><button type="button" class="fotobtn" id="mfoto" aria-label="Trocar minha foto">${avatar(s, 'g')}<span class="fotolapis" aria-hidden="true">✎</span></button><h2 style="margin:0">Olá, ${prim}</h2></div>
   ${s.hoje.length ? `<ul class="hoje">${s.hoje.map(b => `<li><span>${NOMES[b.tipo] || 'Registro'}</span><b>${hora(b.momento)}</b></li>`).join('')}</ul>`
                   : '<p class="vazio">Nenhum registro hoje.</p>'}
   <button class="grande" id="bater">Registrar ${NOMES[s.proxima].toLowerCase()}</button>
@@ -501,6 +505,7 @@ function telaFunc(){
        <button class="txt" id="esq">Não sou ${prim} · esquecer este aparelho</button>`
     : `<button class="txt" id="volt">Voltar</button>`}</div>`;
   $('#bater').onclick = registrar;
+  $('#mfoto').onclick = () => trocarMinhaFoto(s);
   if ($('#painel')) $('#painel').onclick = () => { limparTimers(); location.hash = '#painel'; };
   if ($('#abrefis')) $('#abrefis').onclick = () => { limparTimers(); pinFiscal.set(s.pin); FIS.aba = 'hoje'; FIS.dia = hojeStr(); FIS.fid = null; location.hash = '#fiscal'; };
   $('#vbanco').onclick = () => { limparTimers(); const b = $('#bater'); if (b) b.onclick = null; meuBanco(); };
@@ -522,6 +527,24 @@ function contagem(){
   const t = setInterval(() => { n--; if (n <= 0) { clearInterval(t); registrar(); } else txt(); }, 1000);
   timers.push(t);
   btn.onclick = () => { clearInterval(t); btn.textContent = `Registrar ${NOMES[estado.proxima].toLowerCase()}`; btn.onclick = registrar; };
+}
+
+// ---------- FOTO DO PRÓPRIO FUNCIONÁRIO ----------
+function trocarMinhaFoto(s){
+  let nova = s.foto || null;
+  const fm = modal('Minha foto', `<div class="saudacao"><span id="mfprev">${avatar(s, 'g')}</span></div>
+    <div class="acoes" style="justify-content:center;margin-top:8px"><label class="sec" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:12px;margin:0;cursor:pointer">Escolher foto<input type="file" name="foto" accept="image/*" hidden></label>
+    <button type="button" class="txt" id="mfrem">Remover</button></div>
+    <p class="dica" style="text-align:center">A foto aparece para todos no app.</p>`,
+    async () => {
+      const {data, error} = await sb.rpc('minha_foto', {p_pin: s.pin, p_foto: nova});
+      if (error) throw new Error('Sem conexão. Tente de novo.');
+      if (data.erro) throw new Error(data.erro);
+      s.foto = nova; telaFunc();
+    }, {ok: 'Salvar foto'});
+  const des = () => fm.querySelector('#mfprev').innerHTML = avatar({nome: s.nome, foto: nova}, 'g');
+  fm.foto.onchange = async e => { const fl = e.target.files[0]; if (!fl) return; try { nova = await lerFoto(fl); des(); } catch (x) { alertaModal(fm, x.message); } };
+  fm.querySelector('#mfrem').onclick = () => { nova = null; des(); };
 }
 
 // ---------- PEDIDO DE AJUSTE (funcionário) ----------

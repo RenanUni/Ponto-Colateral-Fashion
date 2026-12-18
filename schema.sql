@@ -648,3 +648,25 @@ grant execute on function public.meu_banco(text) to anon, authenticated;
 grant execute on function public.pedir_ajuste(text, date, time, text, text) to anon, authenticated;
 grant execute on function public.fiscal_dados(text, date, date, uuid, boolean) to anon, authenticated;
 grant execute on function public.fiscal_decidir(text, bigint, boolean, int, time, text) to anon, authenticated;
+
+-- ---------- Funcionário troca a própria foto ----------
+create or replace function public.minha_foto(p_pin text, p_foto text)
+returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare f public.funcionarios;
+begin
+  if public._bloqueado() then
+    return json_build_object('erro', 'Muitas tentativas erradas. Aguarde 5 minutos.');
+  end if;
+  f := public._achar_por_pin(p_pin);
+  if f.id is null then
+    insert into public.falhas_pin default values;
+    return json_build_object('erro', 'PIN não encontrado');
+  end if;
+  if p_foto is not null and (p_foto not like 'data:image/jpeg;base64,%' or length(p_foto) > 300000) then
+    return json_build_object('erro', 'Foto inválida ou muito grande.');
+  end if;
+  update public.funcionarios set foto = p_foto where id = f.id;
+  return json_build_object('ok', true);
+end $$;
+grant execute on function public.minha_foto(text, text) to anon, authenticated;
