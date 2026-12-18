@@ -566,11 +566,10 @@ begin
   if p_tipo not in ('esqueci', 'autorizado', 'extra', 'outro') then return json_build_object('erro', 'Escolha o que aconteceu.'); end if;
   if p_data is null or p_data > hoje or p_data < hoje - 60 then return json_build_object('erro', 'Escolha um dia dos últimos 60 dias.'); end if;
   if p_tipo = 'esqueci' and p_hora is null then return json_build_object('erro', 'Informe o horário que você esqueceu de bater.'); end if;
-  if coalesce(trim(p_desc), '') = '' then return json_build_object('erro', 'Explique rapidinho o que aconteceu.'); end if;
   if (select count(*) from public.pedidos where funcionario_id = f.id and status = 'pendente') >= 10 then
     return json_build_object('erro', 'Você já tem 10 pedidos esperando resposta.');
   end if;
-  insert into public.pedidos (funcionario_id, data, hora, tipo, descricao) values (f.id, p_data, p_hora, p_tipo, left(trim(p_desc), 300));
+  insert into public.pedidos (funcionario_id, data, hora, tipo, descricao) values (f.id, p_data, p_hora, p_tipo, nullif(left(trim(coalesce(p_desc, '')), 300), ''));
   return json_build_object('ok', true);
 end $$;
 

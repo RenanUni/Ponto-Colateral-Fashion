@@ -154,6 +154,31 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--c
 .aviso-func{background:color-mix(in srgb,var(--coral) 12%,transparent);color:var(--coral);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-weight:600}
 .meusped{list-style:none;padding:0;margin:10px 0;text-align:left}.meusped li{padding:8px 0;border-bottom:1px solid var(--linha);font-size:14px}
 </style>
+<style>
+/* layout v4.1: abas em linha própria, tabelas em cartões no celular */
+.topo .dir:has(.abas){display:contents}
+.topo .abas{order:9;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 0 10px;gap:6px;margin-top:-4px}
+.topo .abas::-webkit-scrollbar{display:none}
+.topo .abas button{flex:none;white-space:nowrap;min-height:40px}
+.topo .corbtn{margin-left:auto}
+.painel h2{margin:4px 0 14px}.painel .dica{line-height:1.5}
+.painel table td,.painel table th{padding:11px 12px;line-height:1.4}
+.painel .cards{gap:14px}
+.barra{gap:10px}
+@media(max-width:600px){
+  .painel{padding:16px 12px 48px}
+  .stack{background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important}
+  .stack tbody{display:grid;gap:10px}
+  .stack tr{background:var(--card);border:1px solid var(--linha)!important;border-radius:14px;padding:10px 2px!important;box-shadow:var(--sombra)}
+  .stack td{padding:4px 12px!important;padding-inline-start:8.5em!important}
+  .stack td::before{width:7.5em!important;margin-inline-start:-7.8em!important}
+  .ferlist select{width:100%;min-width:0}
+  .barra select,.barra input{flex:1 1 100%}
+  .barra button{flex:1 1 auto}
+  .topo .marca{font-size:17px}
+  .kpis strong{font-size:26px}
+}
+</style>
 <div id="app"><p class="wrap carregando">Carregando…</p></div>
 
 <style>
@@ -230,6 +255,7 @@ tr.fut td{color:var(--sub);opacity:.6}tr.fds td:first-child{color:var(--sub)}
 .cores input{position:absolute;opacity:0;width:1px;height:1px}
 .cores span{width:42px;height:42px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--linha)}
 .cores input:checked+span{box-shadow:0 0 0 3px var(--ink)}
+.box .cores label{display:grid;margin:0;justify-items:center}.cores label>span{display:block}
 .cores input:focus-visible+span{outline:3px solid var(--cor);outline-offset:3px}
 .cores input[type=color]{position:static;opacity:1;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--linha);overflow:hidden}
 .prevlogo{display:flex;align-items:center;gap:14px;min-height:64px;margin:6px 0}
@@ -327,20 +353,26 @@ function aplicaTema(t){
 }
 function topo(sub, dir){
   return `<header class="topo"><div class="wrap"><div class="marca" data-marca data-sub="${esc(sub || '')}"></div>
-    <div class="dir">${dir || ''}<button type="button" class="corbtn" title="Minha cor" aria-label="Escolher a cor do app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.9-.3-1 .4-2.1 1.5-2.1H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.3" fill="currentColor"/><circle cx="10.5" cy="7" r="1.3" fill="currentColor"/><circle cx="15" cy="7.5" r="1.3" fill="currentColor"/></svg></button><button type="button" class="tema"></button></div></div></header>`;
+    <div class="dir">${dir || ''}<button type="button" class="corbtn" title="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div></div></header>`;
 }
 function montaTopo(){
   aplicaVisual(null, false); aplicaTema(temaAtual());
-  document.querySelectorAll('.tema').forEach(b => b.onclick = () => aplicaTema(TEMAS[(TEMAS.indexOf(temaAtual()) + 1) % 3]));
-  document.querySelectorAll('.corbtn').forEach(b => b.onclick = escolherCor);
+  document.querySelectorAll('.corbtn').forEach(b => b.onclick = abrirConfig);
 }
-function escolherCor(){
-  const atual = corPessoal(), emp = corOk(VIS.cor) ? VIS.cor : '#7a1f3d';
-  const fm = modal('Cor do app', `<p class="dica">Escolha a cor que você prefere. Vale só para este aparelho.</p><div class="cores">
+function abrirConfig(){
+  const atual = corPessoal(), emp = corOk(VIS.cor) ? VIS.cor : '#7a1f3d', tema = temaAtual();
+  const fm = modal('Configurações', `<p class="dica">Vale só para este aparelho.</p>
+    <label>Aparência</label>
+    <div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[['auto', 'Automático'], ['claro', 'Claro'], ['escuro', 'Escuro']].map(([k, t]) => `<label><input type="radio" name="tm" value="${k}" ${tema === k ? 'checked' : ''}><span style="font-size:15px">${t}</span></label>`).join('')}</div>
+    <label>Cor do app</label>
+    <div class="cores">
     <label><input type="radio" name="cp" value="" ${!atual ? 'checked' : ''}><span style="background:${emp}"></span>Da empresa</label>
     ${CORES.map(([n, c]) => `<label><input type="radio" name="cp" value="${c}" ${atual === c ? 'checked' : ''}><span style="background:${c}"></span>${n}</label>`).join('')}
     <label><input type="color" id="cpx" value="${atual || emp}" aria-label="Outra cor">Outra</label></div>`,
-    async fm => { LS.set('ponto_cor_pessoal', fm._cor || null); aplicaVisual(null, false); }, {ok: 'Usar esta cor'});
+    async fm => {
+      aplicaTema(fm.querySelector('[name=tm]:checked').value);
+      LS.set('ponto_cor_pessoal', fm._cor || null); aplicaVisual(null, false);
+    }, {ok: 'Salvar'});
   fm._cor = atual;
   fm.querySelectorAll('[name=cp]').forEach(r => r.onchange = () => { fm._cor = r.value || null; });
   fm.querySelector('#cpx').oninput = e => { fm._cor = e.target.value; fm.querySelectorAll('[name=cp]').forEach(r => r.checked = false); };
@@ -462,6 +494,7 @@ function telaFunc(){
   ${s.esquecida ? `<p class="aviso-func">Ficou faltando uma batida em ${dataBR(s.esquecida).slice(0, 5)}. Toque em "Pedir ajuste" para avisar.</p>` : ''}
   <button class="sec largo" id="pped">Pedir ajuste${s.pedidos_abertos ? ` · ${s.pedidos_abertos} aguardando` : ''}</button>
   ${s.papel === 'gestor' ? '<button class="sec largo" id="painel">Abrir painel</button>' : ''}
+  ${s.papel === 'fiscal' ? '<button class="sec largo" id="abrefis">Abrir fiscal de horas</button>' : ''}
   <p class="msg" id="msg">${s.exige_local ? 'Sua localização será conferida.' : ''}</p>
   <div class="rodape">${s.salvo
     ? `<label class="chk"><input type="checkbox" id="auto" ${auto ? 'checked' : ''}> Bater automaticamente ao abrir o app</label>
@@ -469,6 +502,7 @@ function telaFunc(){
     : `<button class="txt" id="volt">Voltar</button>`}</div>`;
   $('#bater').onclick = registrar;
   if ($('#painel')) $('#painel').onclick = () => { limparTimers(); location.hash = '#painel'; };
+  if ($('#abrefis')) $('#abrefis').onclick = () => { limparTimers(); pinFiscal.set(s.pin); FIS.aba = 'hoje'; FIS.dia = hojeStr(); FIS.fid = null; location.hash = '#fiscal'; };
   $('#vbanco').onclick = () => { limparTimers(); const b = $('#bater'); if (b) b.onclick = null; meuBanco(); };
   $('#pped').onclick = () => { limparTimers(); const b = $('#bater'); if (b) { b.onclick = registrar; b.textContent = `Registrar ${NOMES[s.proxima].toLowerCase()}`; } pedidoFunc(s); };
   if (s.salvo) {
@@ -500,7 +534,7 @@ function pedidoFunc(s){
     <div class="seg" style="grid-template-columns:1fr 1fr">${Object.entries(TIPOS_PED).map(([k, t], i) => `<label><input type="radio" name="tp" value="${k}" ${i === 0 ? 'checked' : ''}><span style="font-size:15px;padding:0 6px;text-align:center">${t}</span></label>`).join('')}</div>
     <div class="grid2"><label>Qual dia?<input type="date" name="d" required value="${s.esquecida || h}" max="${h}" min="${addDia(h, -60)}"></label>
     <label id="lh">Que horas era?<input type="time" name="hr"></label></div>
-    <label>Explique rapidinho<input name="ds" required maxlength="300" placeholder="Ex.: esqueci de bater a saída, saí às 17h"></label>`,
+    <label>Observação (opcional)<input name="ds" maxlength="300" placeholder="Ex.: contagem de estoque, saí para o banco"></label>`,
     async fm => {
       const tp = fm.querySelector('[name=tp]:checked').value;
       const {data, error} = await sb.rpc('pedir_ajuste', {p_pin: s.pin, p_data: fm.d.value, p_hora: fm.hr.value || null, p_tipo: tp, p_desc: fm.ds.value.trim()});
@@ -601,6 +635,7 @@ async function gestor(){
 function aba(){
   limparTimers();
   app.querySelectorAll('[data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === G.aba));
+  app.querySelector('[data-a].on')?.scrollIntoView({inline: 'center', block: 'nearest'});
   const fn = {agora: abaAgora, espelho: abaEspelho, func: abaFunc, ped: abaPed, fer: abaFer, alt: abaAlt, emp: abaEmp}[G.aba];
   fn().catch(e => { if ($('#cont')) $('#cont').innerHTML = `<p class="erro">Erro: ${esc(e.message)}</p>`; });
 }
@@ -1458,7 +1493,7 @@ async function abaEmp(){
     <div class="cores" id="cores">${CORES.map(([n, c]) => `<label><input type="radio" name="cor" value="${c}"><span style="background:${c}"></span>${n}</label>`).join('')}
       <label><input type="color" id="corx" aria-label="Outra cor">Outra</label></div>
     <label>Tema deste aparelho<select id="selTema"><option value="auto">Automático (segue o celular/PC)</option><option value="claro">Claro</option><option value="escuro">Escuro</option></select></label>
-    <p class="dica">Logo e cor padrão valem para todos os aparelhos. Cada pessoa pode trocar a própria cor no botão de paleta do topo, e o tema claro/escuro no botão ao lado.${corPessoal() ? ' <b>Neste aparelho você escolheu uma cor pessoal, por isso a prévia pode não mudar.</b>' : ''}</p>
+    <p class="dica">Logo e cor padrão valem para todos os aparelhos. Cada pessoa pode trocar a própria cor e o tema claro/escuro na engrenagem do topo.${corPessoal() ? ' <b>Neste aparelho você escolheu uma cor pessoal, por isso a prévia pode não mudar.</b>' : ''}</p>
     <div class="acoes"><button class="pri">Salvar aparência</button></div><p class="msg" id="am"></p></form>
   <div class="card"><h2>Links</h2><p><b>Tela de ponto (todos):</b><br><code>${esc(link)}</code></p>
     <div class="acoes" style="justify-content:flex-start"><button class="sec" id="cp">Copiar link do ponto</button></div>

@@ -45,7 +45,7 @@ A URL termina em `.supabase.co`, sem o `/rest/v1/` do final. Como os dados ficam
 - **Ajustar horas:** escolhe adicionar ou retirar, a quantidade de horas, o dia e o motivo. Ele só pode desfazer os ajustes que ele mesmo fez.
 - O fiscal não vê GPS nem anexos e não mexe em batidas, cadastros ou configurações.
 - Tudo o que o fiscal fizer, inclusive nas horas dele mesmo, aparece para você na aba **Alterações**, com um contador de novidades.
-- O fiscal continua batendo ponto normalmente, com o mesmo PIN.
+- O fiscal continua batendo ponto normalmente, com o mesmo PIN. No app instalado, depois do PIN aparece para ele o botão **Abrir fiscal de horas**.
 
 ## Férias, folga e atestado
 - Em **Espelho e banco**, clique em **+ Férias, folga ou atestado**. Escolha o tipo e as datas e, se quiser, anexe o PDF ou a foto do atestado.
@@ -73,7 +73,7 @@ A URL termina em `.supabase.co`, sem o `/rest/v1/` do final. Como os dados ficam
 - Quem trabalhar num sábado ou numa folga abonada ganha as horas no banco automaticamente.
 
 ## Pedido de ajuste (funcionário)
-- Depois do PIN, o funcionário toca em **Pedir ajuste** e escolhe o que aconteceu: esqueci de bater, saí ou cheguei com autorização, hora extra ou outro.
+- Depois do PIN, o funcionário toca em **Pedir ajuste** (a observação é opcional) e escolhe o que aconteceu: esqueci de bater, saí ou cheguei com autorização, hora extra ou outro.
 - Se ficou faltando uma batida nos últimos dias, o app avisa o funcionário.
 - Você responde na aba **Pedidos** (o contador vermelho mostra quantos estão esperando), e o fiscal responde na tela Dia a dia.
 - "Esqueci de bater" aprovado lança a batida. Os outros tipos viram adição ou retirada de horas.
@@ -82,9 +82,14 @@ A URL termina em `.supabase.co`, sem o `/rest/v1/` do final. Como os dados ficam
 ## Batidas esquecidas
 - Na aba **Agora** aparece um aviso com quem ficou com batida faltando nos últimos 7 dias, e um botão para lançar a batida que faltou.
 
+## Ícone do app
+- São dois arquivos PNG quadrados, com fundo cheio e sem transparência: `icon-512.png` (512 × 512) e `icon-192.png` (192 × 192).
+- Deixe o desenho no centro, ocupando uns 70% da imagem, porque o Android corta as bordas.
+- Para trocar, suba os dois no GitHub com esses mesmos nomes.
+
 ## Foto e cor
 - **Foto:** em **Funcionários › Editar › Escolher foto**. Ela aparece no ponto, no painel e no app do fiscal.
-- **Cor:** cada pessoa escolhe a sua no botão de paleta do topo. Vale só para o aparelho dela. A cor da empresa continua sendo o padrão.
+- **Cor e tema:** cada pessoa escolhe a cor do app e o modo claro, escuro ou automático na **engrenagem** do topo. Vale só para o aparelho dela, e a cor da empresa continua sendo o padrão.
 
 ## Banco de horas do funcionário
 Depois de digitar o PIN, o funcionário toca em **Ver meu banco de horas** e vê o saldo acumulado, o total do mês e as batidas de cada dia, só os dele. Ele pode voltar aos meses anteriores pelas setas.
